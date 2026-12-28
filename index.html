@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PictRide — Galeri Fotografi Motorsport Indonesia</title>
+  <link rel="icon" type="image/png" href="app-icon.png" />
+  <link rel="apple-touch-icon" href="app-icon.png" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Firebase Compat SDKs (Stabil di semua browser HP) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <!-- NAVIGASI UTAMA SIMPLE -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" class="brand" onclick="openPage('galeri'); return false;">
+        <img src="app-icon.png" alt="PictRide" class="brand-logo" />
+        <span>PICTRIDE</span>
+      </a>
+      <nav class="main-nav">
+        <button type="button" class="nav-link active" id="btn-galeri" onclick="openPage('galeri')">Galeri</button>
+        <button type="button" class="nav-link" id="btn-fg" onclick="openPage('fg')">Daftar FG</button>
+        <button type="button" class="nav-link" id="btn-tentang" onclick="openPage('tentang')">Tentang</button>
+      </nav>
+      <button type="button" class="btn-akun" id="btn-akun" onclick="openPage('akun')">Masuk / Studio</button>
+    </div>
+  </header>
+
+  <!-- HALAMAN 1: GALERI SEMUA ALBUM -->
+  <main id="page-galeri" class="page active">
+    <section class="hero-simple">
+      <div class="container">
+        <img src="banner-logo.png" alt="PictRide" class="hero-banner" />
+        <p class="hero-tagline">Temukan momen berkendara terbaikmu langsung dari fotografer terpercaya.</p>
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Cari nama event, tanggal, atau nama FG..." oninput="renderGaleri()" />
+        </div>
+      </div>
+    </section>
+
+    <section class="container section-space">
+      <div class="section-title-row">
+        <h2>Album Sesi Terbaru</h2>
+        <span id="totalAlbumLabel" class="muted-text">Memuat album...</span>
+      </div>
+      <div id="galeriGrid" class="album-grid"></div>
+    </section>
+  </main>
+
+  <!-- HALAMAN 2: BUKA ALBUM (ALA PIXIESET SIMPLE) -->
+  <section id="page-album-detail" class="page">
+    <div class="album-cover-header" id="albumCoverHeader">
+      <div class="album-cover-overlay">
+        <div class="container">
+          <button type="button" class="btn-back" onclick="openPage('galeri')">← Kembali ke Galeri</button>
+          <p class="album-meta-top" id="detailMetaTop">Tanggal • Jam</p>
+          <h1 id="detailJudulAlbum">Judul Album</h1>
+          <p class="album-fg-by" id="detailFgOleh">Oleh Fotografer</p>
+          <div class="album-cover-actions">
+            <button type="button" class="btn-primary" onclick="document.getElementById('folderBar').scrollIntoView({behavior:'smooth'})">Lihat Foto</button>
+            <button type="button" class="btn-outline-light" id="detailLihatProfilFgBtn">Lihat Profil FG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="folder-sticky-bar" id="folderBar">
+      <div class="container folder-bar-inner">
+        <div class="folder-tabs" id="detailFolderTabs"></div>
+        <div class="folder-bar-right">
+          <span class="price-tag" id="detailHargaTag">HD: Rp 20.000/foto</span>
+          <button type="button" class="btn-fav" onclick="bukaKeranjangFavorit()">♡ Pilihan (<span id="favCounter">0</span>)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container section-space">
+      <div id="detailFotoGrid" class="photo-grid"></div>
+    </div>
+  </section>
+
+  <!-- HALAMAN 3: DAFTAR NAMA FG & ALBUM MASING-MASING -->
+  <main id="page-fg" class="page">
+    <section class="container section-space">
+      <div class="page-header-simple">
+        <h1>Daftar Fotografer (FG)</h1>
+        <p>Klik kartu fotografer untuk melihat bio, kontak WA/IG, dan koleksi album foto milik masing-masing FG.</p>
+      </div>
+      <div id="daftarFgGrid" class="fg-list-grid"></div>
+    </section>
+  </main>
+
+  <!-- HALAMAN 3B: PROFIL PUBLIK FG + KOLOM ALBUM MILIK FG TERSEBUT -->
+  <section id="page-fg-detail" class="page">
+    <div class="container section-space">
+      <button type="button" class="btn-back-dark" onclick="openPage('fg')">← Semua Daftar FG</button>
+      <div class="fg-profile-banner" id="fgDetailCard"></div>
+
+      <div class="section-title-row" style="margin-top:28px;">
+        <h2 id="fgDetailAlbumHeading">Album Foto Milik FG</h2>
+        <span id="fgDetailAlbumCount" class="muted-text">0 Album</span>
+      </div>
+      <div id="fgDetailAlbumGrid" class="album-grid"></div>
+    </div>
+  </section>
+
+  <!-- HALAMAN 4: TENTANG PICTRIDE -->
+  <main id="page-tentang" class="page">
+    <section class="container section-space about-box">
+      <img src="banner-logo.png" alt="PictRide" class="about-banner" />
+      <h1>Tentang PictRide</h1>
+      <p class="about-desc">
+        Website ini dikembangkan oleh <strong>Cakra Hikari</strong> dan dibuat untuk membantu serta memberikan kenyamanan bagi para <strong>photographer Indonesia</strong> dalam mengelola galeri liputan berkendara secara rapi, mudah dipahami pemula, dan profesional.
+      </p>
+      <div class="about-grid">
+        <div class="info-card">
+          <h3>1. Mudah untuk Pemula</h3>
+          <p>Alur pengelolaan galeri dibuat sederhana: buat album, tambah folder jam, lalu pilih foto dari galeri HP.</p>
+        </div>
+        <div class="info-card">
+          <h3>2. Album Rapi per FG</h3>
+          <p>Setiap fotografer memiliki halaman profil, bio, tautan, kontak WA/IG, serta daftar album foto masing-masing.</p>
+        </div>
+        <div class="info-card">
+          <h3>3. Transaksi Langsung</h3>
+          <p>Riders memilih foto favorit dan langsung terhubung ke WhatsApp fotografer dengan harga tebus HD minimal Rp 20.000.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- HALAMAN 5: LOGIN / DAFTAR & STUDIO FG / ADMIN -->
+  <main id="page-akun" class="page">
+    <!-- FORM LOGIN / DAFTAR -->
+    <div id="authBox" class="container section-space">
+      <div class="auth-card">
+        <img src="app-icon.png" alt="PictRide" class="auth-icon" />
+        <h2 id="authTitle">Masuk ke PictRide</h2>
+        <p class="auth-sub">Pilih jenis akun sebelum masuk atau mendaftar</p>
+
+        <div class="role-switch">
+          <button type="button" class="role-opt active" id="opt-fg" onclick="pilihPeran('fg')">Fotografer (FG)</button>
+          <button type="button" class="role-opt" id="opt-rider" onclick="pilihPeran('rider')">Riders</button>
+        </div>
+
+        <button type="button" class="btn-google" onclick="masukDenganGoogle()">
+          <span class="g-badge">G</span> Lanjutkan dengan Akun Google
+        </button>
+
+        <div class="or-line"><span>atau pakai Email</span></div>
+
+        <div id="formDaftarExtra" style="display:none;">
+          <input type="text" id="inputNama" placeholder="Nama Studio / Nama Lengkap" />
+          <input type="tel" id="inputWa" placeholder="Nomor WhatsApp (contoh: 628123456789)" />
+          <input type="text" id="inputIg" placeholder="Username Instagram (tanpa @)" />
+        </div>
+
+        <input type="email" id="inputEmail" placeholder="Alamat Email" />
+        <input type="password" id="inputPassword" placeholder="Kata Sandi (minimal 6 karakter)" />
+
+        <div id="authPesan" class="auth-msg"></div>
+
+        <button type="button" class="btn-primary full-width" id="btnSubmitEmail" onclick="prosesAuthEmail()">Masuk</button>
+
+        <p class="switch-auth-mode">
+          <span id="teksTanyaAkun">Belum punya akun?</span>
+          <a href="#" onclick="gantiModeAuth(); return false;" id="linkGantiMode">Daftar sekarang</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- DASHBOARD SETELAH LOGIN -->
+    <div id="studioBox" class="container section-space" style="display:none;">
+      <div class="studio-header">
+        <div>
+          <h2 id="studioNamaUser">Halo, Fotografer</h2>
+          <span class="badge-status" id="studioBadgeStatus">AKTIF</span>
+        </div>
+        <button type="button" class="btn-outline" onclick="keluarAkun()">Keluar</button>
+      </div>
+
+      <!-- STATUS MENUNGGU PERSETUJUAN ADMIN -->
+      <div id="boxPending" class="notice-card warning" style="display:none;">
+        <h3>Menunggu Persetujuan Admin</h3>
+        <p>Akun Fotografer kamu sedang diperiksa oleh <strong>Cakra Hikari (Admin)</strong>. Setelah disetujui, kamu dapat langsung membuat album dan mengunggah foto.</p>
+      </div>
+
+      <!-- DASHBOARD KHUSUS RIDERS -->
+      <div id="boxRider" class="notice-card" style="display:none;">
+        <h3>Akun Riders Aktif</h3>
+        <p>Kamu bisa melihat seluruh galeri foto, melihat daftar nama FG beserta albumnya, menandai foto favorit (♡), dan order foto Full HD via WhatsApp.</p>
+        <button type="button" class="btn-primary" onclick="openPage('galeri')">Buka Galeri Foto</button>
+      </div>
+
+      <!-- WORKSPACE FG & ADMIN -->
+      <div id="workspaceFg" style="display:none;">
+        <div class="studio-menu">
+          <button type="button" class="smenu-btn active" id="tab-album-saya" onclick="bukaTabStudio('album-saya')">1. Album Saya</button>
+          <button type="button" class="smenu-btn" id="tab-profil-saya" onclick="bukaTabStudio('profil-saya')">2. Profil &amp; Bio</button>
+          <button type="button" class="smenu-btn" id="tab-admin" onclick="bukaTabStudio('admin')" style="display:none;">👑 Kelola FG (Admin)</button>
+        </div>
+
+        <!-- TAB 1: ALBUM SAYA -->
+        <div id="panel-album-saya" class="studio-panel active">
+          <div id="listAlbumWrap">
+            <div class="panel-top">
+              <div>
+                <h3>Daftar Album Foto Kamu</h3>
+                <p class="muted-text">Langkah mudah: Buat Album → Tambah Folder Jam → Upload Foto</p>
+              </div>
+              <button type="button" class="btn-primary" onclick="bukaModalBuatAlbum()">+ Buat Album Baru</button>
+            </div>
+            <div id="gridAlbumSaya" class="album-grid"></div>
+          </div>
+
+          <!-- EDITOR ALBUM (SIMPLE) -->
+          <div id="editorAlbumWrap" style="display:none;">
+            <div class="editor-top">
+              <button type="button" class="btn-outline" onclick="tutupEditorAlbum()">← Kembali</button>
+              <h3 id="judulAlbumEditor">Nama Album</h3>
+              <button type="button" class="btn-danger" onclick="hapusAlbumIni()">Hapus Album</button>
+            </div>
+
+            <div class="editor-box-simple">
+              <div class="folder-control-bar">
+                <div>
+                  <strong>Folder Sesi Jam:</strong>
+                  <div id="listFolderEditor" class="folder-pills"></div>
+                </div>
+                <button type="button" class="btn-outline" onclick="tambahFolderJamBaru()">+ Tambah Folder Jam</button>
+              </div>
+
+              <div class="upload-bar-simple">
+                <div>
+                  <h4 id="namaFolderAktif">Pilih folder jam di atas</h4>
+                  <small class="muted-text">Pilih banyak foto sekaligus dari galeri HP (tanpa watermark tambahan web)</small>
+                </div>
+                <label class="btn-primary upload-btn" id="tombolPilihFoto" style="display:none;">
+                  + Pilih &amp; Upload Foto
+                  <input type="file" id="inputUploadFoto" accept="image/*" multiple hidden onchange="uploadFotoKeFolder(event)" />
+                </label>
+              </div>
+
+              <p id="statusUploadText" class="status-upload"></p>
+              <div id="gridFotoEditor" class="photo-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PROFIL & BIO -->
+        <div id="panel-profil-saya" class="studio-panel">
+          <div class="form-card-simple">
+            <h3>Profil &amp; Bio Fotografer</h3>
+            <div class="avatar-row">
+              <img id="previewFotoProfil" src="app-icon.png" alt="Avatar" class="avatar-img" />
+              <label class="btn-outline">
+                Ganti Foto Profil
+                <input type="file" accept="image/*" hidden onchange="ubahFotoProfil(event)" />
+              </label>
+            </div>
+            <label>Nama Brand / Fotografer</label>
+            <input type="text" id="editNamaFg" />
+
+            <label>Bio Singkat</label>
+            <textarea id="editBioFg" rows="3" placeholder="Tulis perkenalan singkat, kamera, atau spot motret favorit..."></textarea>
+
+            <label>Nomor WhatsApp (Awali 62)</label>
+            <input type="tel" id="editWaFg" placeholder="628123456789" />
+
+            <label>Username Instagram (tanpa @)</label>
+            <input type="text" id="editIgFg" placeholder="username_ig" />
+
+            <label>Judul Tautan Tambahan (Opsional)</label>
+            <input type="text" id="editJudulLink" placeholder="Contoh: Pricelist / TikTok / Drive" />
+
+            <label>Link Tautan Tambahan (Opsional)</label>
+            <input type="url" id="editUrlLink" placeholder="https://..." />
+
+            <button type="button" class="btn-primary" onclick="simpanProfilFg()">Simpan Profil</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: ADMIN PANEL (CAKRA HIKARI) -->
+        <div id="panel-admin" class="studio-panel">
+          <div class="panel-top">
+            <div>
+              <h3>Persetujuan &amp; Pengelolaan Akun FG</h3>
+              <p class="muted-text">Admin: Cakra Hikari (cakraproject.cp23@gmail.com)</p>
+            </div>
+          </div>
+          <div id="listAkunAdmin" class="admin-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL BUAT ALBUM BARU -->
+  <div id="modalBuatAlbum" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h3>Buat Album Foto Baru</h3>
+      <label>Judul Event / Lokasi</label>
+      <input type="text" id="albumJudul" placeholder="Contoh: Sunmori Lembang" />
+
+      <label>Tanggal Pemotretan</label>
+      <input type="date" id="albumTanggal" />
+
+      <div class="row-2col">
+        <div>
+          <label>Jam Mulai</label>
+          <input type="time" id="albumJamMulai" value="06:30" />
+        </div>
+        <div>
+          <label>Jam Selesai</label>
+          <input type="time" id="albumJamSelesai" value="09:30" />
+        </div>
+      </div>
+
+      <label>Harga Tebus Foto HD (Minimal Rp 20.000)</label>
+      <input type="number" id="albumHarga" value="20000" min="20000" step="5000" />
+
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" onclick="tutupModalBuatAlbum()">Batal</button>
+        <button type="button" class="btn-primary" onclick="simpanAlbumBaru()">Buat Album</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW FOTO BESAR -->
+  <div id="modalLightbox" class="modal-overlay" style="display:none;" onclick="if(event.target===this) tutupLightbox()">
+    <div class="lightbox-box">
+      <button type="button" class="btn-close-lb" onclick="tutupLightbox()">✕</button>
+      <img id="lbGambar" src="" alt="Preview Foto" />
+      <div class="lb-bottom">
+        <span id="lbKeterangan">Foto #1</span>
+        <div class="lb-actions">
+          <button type="button" class="btn-outline-light" id="lbBtnFav" onclick="toggleFavoritLightbox()">♡ Favorit</button>
+          <button type="button" class="btn-primary" onclick="orderSatuFotoWa()">Tebus Foto HD (WA)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KERANJANG FAVORIT -->
+  <div id="modalFavorit" class="modal-overlay" style="display:none;" onclick="if(event.target===this) tutupKeranjangFavorit()">
+    <div class="modal-card">
+      <h3>Foto Pilihan Favorit (♡)</h3>
+      <div id="isiKeranjangFavorit" class="fav-list"></div>
+      <p id="totalHargaFavorit" class="total-price-text">Total Estimasi: Rp 0</p>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" onclick="tutupKeranjangFavorit()">Tutup</button>
+        <button type="button" class="btn-primary" onclick="kirimFavoritKeWa()">Order Semua via WA</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>PICTRIDE</strong> — Dikembangkan oleh <strong>Cakra Hikari</strong> untuk Photographer Indonesia.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
