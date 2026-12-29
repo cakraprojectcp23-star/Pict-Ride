@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PictRide — Cari &amp; Tebus Foto Riding</title>
+  <link rel="icon" type="image/png" href="/app-icon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Navigasi Minimalis -->
+  <header class="topbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" onclick="resetView()">
+        <img src="/app-icon.png" alt="Logo PictRide" class="brand-logo" />
+        <span>PICTRIDE</span>
+      </a>
+
+      <div id="guestActions" class="nav-group">
+        <button type="button" class="btn-ghost" onclick="openAuth('login')">Masuk</button>
+        <button type="button" class="btn-primary" onclick="openAuth('register')">Daftar FG</button>
+      </div>
+
+      <div id="userActions" class="nav-group hide">
+        <span id="userBadge" class="role-pill">FG</span>
+        <button type="button" class="btn-primary" onclick="openStudio()">Studio</button>
+        <button type="button" class="btn-ghost" onclick="logoutUser()">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Pencarian Cepat -->
+  <section id="top" class="search-hero">
+    <div class="container">
+      <img src="/app-icon.png" alt="PictRide App" class="hero-icon" />
+      <h1>Cari Foto Riding Kamu</h1>
+      <p>Pilih akun fotografer, buka album liputan &amp; folder sesi jam, lalu tebus file Full HD (Min. Rp 20.000/foto).</p>
+      <div class="search-bar-wrap">
+        <input type="search" id="globalSearch" oninput="renderFgDirectory()" placeholder="Cari nama fotografer, studio, atau lokasi spot..." />
+      </div>
+    </div>
+  </section>
+
+  <!-- Konten Utama -->
+  <main class="container main-wrap">
+
+    <!-- Bagian 1: Tampilan Album Akun FG -->
+    <section class="card-section">
+      <div class="section-head">
+        <h2>1. Akun Fotografer (FG)</h2>
+        <span class="hint">Klik kartu FG untuk membuka koleksi albumnya</span>
+      </div>
+      <div id="fgAccountGrid" class="fg-grid"></div>
+    </section>
+
+    <!-- Bagian 2: Tampilan Daftar Album Milik FG Terpilih -->
+    <section id="fgAlbumsSection" class="card-section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">2. Koleksi Album Fotografer</span>
+          <h2 id="selectedFgHeading">Semua Album Liputan</h2>
+        </div>
+        <button type="button" id="showAllAlbumsBtn" class="btn-outline hide" onclick="clearFgFilter()">Lihat Semua Album</button>
+      </div>
+      <div id="albumListGrid" class="album-grid"></div>
+    </section>
+
+    <!-- Bagian 3: Tampilan Isi Album Foto & Folder Sesi Jam -->
+    <section id="photoViewerSection" class="card-section">
+      <div class="viewer-header">
+        <div>
+          <span class="eyebrow">3. Galeri Foto &amp; Folder Jam</span>
+          <h2 id="activeAlbumTitle">Sunmori Lembang — Panorama Spot</h2>
+          <p id="activeAlbumSub" class="muted">FG: Cakra Hikari Studio • Tarif Tebus HD: Rp 20.000 / foto</p>
+        </div>
+      </div>
+
+      <!-- Filter Folder Jam -->
+      <div id="sessionFolderBar" class="folder-bar"></div>
+
+      <!-- Grid Foto -->
+      <div id="photoCatalogGrid" class="photo-grid"></div>
+    </section>
+
+    <!-- Panduan Tebus Foto 5 Langkah -->
+    <section class="guide-panel">
+      <h3>Tutorial Tebus Foto</h3>
+      <div class="guide-steps">
+        <div class="guide-item"><span>1</span><p>Cari foto kalian di folder sesi jam</p></div>
+        <div class="guide-item"><span>2</span><p>Hubungi FG lewat tombol Tebus Foto</p></div>
+        <div class="guide-item"><span>3</span><p>Kirim kode file yang mau ditebus</p></div>
+        <div class="guide-item"><span>4</span><p>Foto akan diedit Full HD, kemudian transfer</p></div>
+        <div class="guide-item"><span>5</span><p>Foto akan langsung dikirim setelah transfer</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>PictRide &bull; Dikembangkan oleh Cakra Hikari untuk Fotografer Indonesia.</p>
+  </footer>
+
+  <!-- Modal Login & Pendaftaran FG -->
+  <div id="authModal" class="modal hide">
+    <div class="modal-card">
+      <button type="button" class="modal-close" onclick="closeModal('authModal')">✕</button>
+      <div class="modal-brand">
+        <img src="/app-icon.png" alt="PictRide" />
+        <h3 id="authModalTitle">Masuk ke PictRide</h3>
+      </div>
+
+      <button type="button" class="btn-google" onclick="loginWithGoogle()">Lanjutkan dengan Google</button>
+      <div class="or-line"><span>atau gunakan email</span></div>
+
+      <form onsubmit="handleEmailAuth(event)" class="stack-form">
+        <div id="registerFields" class="stack-form hide">
+          <input type="text" id="regStudioName" placeholder="Nama Studio / Nama FG" />
+          <input type="tel" id="regWhatsapp" placeholder="Nomor WhatsApp aktif (contoh: 628123456789)" />
+          <input type="text" id="regCity" placeholder="Kota / Spot Utama (contoh: Bandung - Lembang)" />
+        </div>
+        <input type="email" id="authEmail" required placeholder="Alamat Email" />
+        <input type="password" id="authPassword" required minlength="6" placeholder="Kata Sandi (min. 6 karakter)" />
+        <button type="submit" id="authSubmitBtn" class="btn-primary full">Masuk</button>
+      </form>
+
+      <p class="auth-switch">
+        <button type="button" id="toggleAuthBtn" onclick="toggleAuthMode()">Belum punya akun? Daftar sebagai FG</button>
+      </p>
+    </div>
+  </div>
+
+  <!-- Modal Tebus Foto HD -->
+  <div id="redeemModal" class="modal hide">
+    <div class="modal-card">
+      <button type="button" class="modal-close" onclick="closeModal('redeemModal')">✕</button>
+      <h3>Tebus File Full HD</h3>
+      <p id="redeemPhotoMeta" class="muted"></p>
+
+      <form onsubmit="submitRedeemWhatsApp(event)" class="stack-form">
+        <label>Harga Tebus (Minimal Rp 20.000 / 1 foto)</label>
+        <input type="number" id="redeemNominal" min="20000" step="5000" value="20000" required />
+        <label>Nama / Jenis Motor / Plat Nomor</label>
+        <input type="text" id="redeemRiderInfo" required placeholder="Contoh: Rian - ZX25R Hitam - D 1234 ABC" />
+        <button type="submit" class="btn-wa full">Kirim Pesanan ke WhatsApp FG</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Studio FG & Super Admin -->
+  <div id="studioModal" class="modal hide">
+    <div class="modal-card wide">
+      <button type="button" class="modal-close" onclick="closeModal('studioModal')">✕</button>
+      <div class="studio-top">
+        <div>
+          <h3>Dashboard Studio</h3>
+          <p id="studioAccountInfo" class="muted"></p>
+        </div>
+        <span id="accountStatusBadge" class="status-pill">AKTIF</span>
+      </div>
+
+      <!-- Notifikasi Menunggu Persetujuan Admin -->
+      <div id="pendingApprovalBox" class="alert-pending hide">
+        <strong>Akun Menunggu Persetujuan Admin</strong>
+        <p>Pendaftaran akun FG Anda sedang ditinjau oleh Admin (<code>cakraproject.cp23@gmail.com</code>). Setelah disetujui, Anda dapat menerbitkan album foto.</p>
+      </div>
+
+      <!-- Tab Navigasi Studio -->
+      <div id="studioTabs" class="studio-tabs">
+        <button type="button" class="s-tab active" onclick="switchStudioTab('albums')">Album Saya</button>
+        <button type="button" class="s-tab" onclick="switchStudioTab('profile')">Edit Profil FG</button>
+        <button type="button" id="adminTabButton" class="s-tab hide" onclick="switchStudioTab('admin')">Persetujuan FG &amp; Admin</button>
+      </div>
+
+      <!-- Tab 1: Kelola Album -->
+      <div id="tabAlbums" class="studio-pane">
+        <form id="createAlbumForm" onsubmit="createNewAlbum(event)" class="stack-form">
+          <input type="text" id="albumTitleInput" required placeholder="Judul Album / Event (mis. Sunmori Lembang)" />
+          <input type="url" id="albumCoverInput" required placeholder="URL Foto Sampul Album (https://...)" />
+          <input type="text" id="albumSessionsInput" required value="06:00 - 07:00 WIB, 07:00 - 08:00 WIB, 08:00 - 09:00 WIB" placeholder="Folder Sesi Jam (pisahkan dengan koma)" />
+          <input type="number" id="albumPriceInput" min="20000" step="5000" value="20000" required placeholder="Harga Tebus HD (Min. Rp 20.000)" />
+          <textarea id="albumPhotosInput" rows="3" placeholder="Tempel Daftar URL Foto (1 URL per baris)"></textarea>
+          <button type="submit" class="btn-primary full">+ Terbitkan Album Baru</button>
+        </form>
+        <div id="fgOwnedAlbumsList" class="item-list"></div>
+      </div>
+
+      <!-- Tab 2: Edit Profil Akun FG -->
+      <div id="tabProfile" class="studio-pane hide">
+        <form onsubmit="saveFgProfile(event)" class="stack-form">
+          <label>Nama Studio / Fotografer</label>
+          <input type="text" id="editFgName" required />
+          <label>Nomor WhatsApp Aktif (Format: 628xxx)</label>
+          <input type="tel" id="editFgWa" required placeholder="6281234567890" />
+          <label>Kota / Spot Liputan Utama</label>
+          <input type="text" id="editFgCity" placeholder="Contoh: Bandung — Lembang & Dago" />
+          <label>URL Foto Profil / Avatar (Opsional)</label>
+          <input type="url" id="editFgAvatar" placeholder="https://..." />
+          <button type="submit" class="btn-primary full">Simpan Perubahan Profil</button>
+        </form>
+      </div>
+
+      <!-- Tab 3: Super Admin Approval -->
+      <div id="tabAdmin" class="studio-pane hide">
+        <h4>Daftar Permintaan Akun FG Baru</h4>
+        <p class="muted">Setujui atau tolak pendaftaran akun fotografer sebelum tampil di halaman utama.</p>
+        <div id="pendingUsersList" class="item-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK v10 -->
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
