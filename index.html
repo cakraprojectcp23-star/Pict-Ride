@@ -5,11 +5,114 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PictRide — Cari &amp; Tebus Foto Riding</title>
   <link rel="icon" type="image/png" href="/app-icon.png" />
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #fafaf9;
+      color: #1c1917;
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 16px; }
+    .muted { color: #78716c; font-size: 13px; }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid #e7e5e4;
+      backdrop-filter: blur(8px);
+    }
+    .nav-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #1c1917; font-weight: 800; letter-spacing: 0.14em; font-size: 16px; }
+    .brand-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid #d6d3d1; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Buttons */
+    button { cursor: pointer; font-family: inherit; transition: 0.15s ease; }
+    .btn-dark { background: #1c1917; color: #fff; border: 1px solid #1c1917; padding: 9px 16px; border-radius: 7px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .btn-dark:hover { background: #44403c; }
+    .btn-outline { background: #fff; color: #1c1917; border: 1px solid #d6d3d1; padding: 9px 14px; border-radius: 7px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+    .btn-outline:hover { border-color: #1c1917; }
+    .btn-text { background: none; border: none; color: #78716c; font-size: 12px; padding: 6px 8px; }
+    .btn-text:hover { color: #1c1917; }
+    .btn-google { width: 100%; background: #fff; border: 1px solid #d6d3d1; padding: 11px; border-radius: 7px; font-size: 13px; font-weight: 600; }
+    .btn-google:hover { background: #f5f5f4; }
+    .btn-wa { background: #15803d; color: #fff; border: none; padding: 12px; border-radius: 7px; font-size: 13px; font-weight: 700; text-transform: uppercase; }
+    .btn-wa:hover { background: #166534; }
+    .full { width: 100%; }
+    .badge { background: #f5f5f4; border: 1px solid #d6d3d1; padding: 4px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+
+    /* Hero */
+    .hero { background: #fff; border-bottom: 1px solid #e7e5e4; padding: 36px 0; text-align: center; }
+    .hero-logo { width: 60px; height: 60px; border-radius: 50%; margin-bottom: 12px; border: 1px solid #e7e5e4; object-fit: cover; }
+    .hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { color: #57534e; font-size: 14px; max-width: 540px; margin: 8px auto 18px; }
+    .search-box { width: 100%; max-width: 520px; padding: 12px 16px; border: 1px solid #d6d3d1; border-radius: 8px; font-size: 14px; }
+    .search-box:focus { outline: none; border-color: #1c1917; }
+
+    /* Main Content */
+    .main-content { padding-top: 28px; padding-bottom: 44px; }
+    .section-block { margin-bottom: 36px; }
+    .section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #78716c; margin-bottom: 14px; }
+
+    /* Daftar FG */
+    .fg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+    .fg-card { background: #fff; border: 1.5px solid #e7e5e4; border-radius: 10px; padding: 16px; text-align: left; }
+    .fg-card.active, .fg-card:hover { border-color: #1c1917; background: #fcfcfb; }
+    .fg-card h3 { font-size: 16px; margin-bottom: 4px; color: #1c1917; }
+
+    /* Galeri & Folder Sesi Jam */
+    .gallery-head { border-top: 1px solid #e7e5e4; padding-top: 28px; margin-bottom: 16px; }
+    .tag-live { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #15803d; letter-spacing: 0.1em; }
+    .session-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-pill { background: #fff; border: 1px solid #d6d3d1; padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #1c1917; }
+    .tab-pill.active { background: #1c1917; color: #fff; border-color: #1c1917; }
+
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .photo-card { background: #fff; border: 1px solid #e7e5e4; border-radius: 9px; overflow: hidden; }
+    .photo-wrap { position: relative; aspect-ratio: 4/3; background: #e7e5e4; overflow: hidden; }
+    .photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wm-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.22); color: rgba(255, 255, 255, 0.8);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+      user-select: none; pointer-events: none;
+    }
+    .photo-foot { padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .photo-code { font-size: 12px; font-weight: 700; }
+
+    /* Tutorial 5 Langkah */
+    .tutorial-box { background: #fff; border: 1px solid #e7e5e4; border-radius: 12px; padding: 24px; }
+    .section-title-center { text-align: center; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 18px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; }
+    .step-card { background: #fafaf9; border: 1px solid #e7e5e4; border-radius: 8px; padding: 14px; }
+    .step-card span { font-size: 11px; font-weight: 800; color: #a8a29e; }
+    .step-card p { font-size: 13px; font-weight: 600; margin-top: 4px; color: #1c1917; }
+
+    /* Modal */
+    .modal { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+    .modal-card { position: relative; background: #fff; width: 100%; max-width: 400px; border-radius: 12px; padding: 24px; box-shadow: 0 20px 35px rgba(0,0,0,0.2); }
+    .modal-card.wide { max-width: 560px; }
+    .close-btn { position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 18px; color: #78716c; }
+    .modal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .modal-logo { width: 30px; height: 30px; border-radius: 50%; }
+    .divider { text-align: center; font-size: 11px; color: #a8a29e; margin: 14px 0; text-transform: uppercase; }
+    .form-stack { display: flex; flex-direction: column; gap: 10px; }
+    .form-stack input, .form-stack textarea { width: 100%; padding: 10px 12px; border: 1px solid #d6d3d1; border-radius: 7px; font-size: 13px; }
+    .form-stack label { font-size: 12px; font-weight: 600; margin-top: 2px; }
+    .switch-text { text-align: center; margin-top: 14px; }
+    .switch-text button { background: none; border: none; text-decoration: underline; font-size: 12px; font-weight: 600; color: #1c1917; }
+    .studio-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+    .studio-item { border: 1px solid #e7e5e4; padding: 10px 12px; border-radius: 7px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .admin-box { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e7e5e4; }
+    .footer { border-top: 1px solid #e7e5e4; text-align: center; padding: 22px 16px; font-size: 12px; color: #78716c; }
+  </style>
 </head>
 <body>
 
-  <!-- Navigasi -->
+  <!-- Header -->
   <header class="topbar">
     <div class="container nav-inner">
       <a href="#top" class="brand">
@@ -17,8 +120,8 @@
         <span>PICTRIDE</span>
       </a>
       <div id="navGuest" class="nav-actions">
-        <button type="button" class="btn-outline" onclick="openModal('authModal', 'login')">Masuk</button>
-        <button type="button" class="btn-dark" onclick="openModal('authModal', 'register')">Daftar FG</button>
+        <button type="button" class="btn-outline" onclick="openAuth('login')">Masuk</button>
+        <button type="button" class="btn-dark" onclick="openAuth('register')">Daftar FG</button>
       </div>
       <div id="navUser" class="nav-actions hidden">
         <span id="roleBadge" class="badge">FG</span>
@@ -30,7 +133,7 @@
 
   <!-- Hero & Pencarian Cepat Rider -->
   <section id="top" class="hero">
-    <div class="container hero-inner">
+    <div class="container">
       <img src="/app-icon.png" alt="PictRide App" class="hero-logo" />
       <h1>Cari Foto Riding Kamu</h1>
       <p>Pilih fotografer di lokasi, buka folder jam melintas, lalu tebus file Full HD tanpa watermark (Min. Rp 20.000).</p>
@@ -38,8 +141,9 @@
     </div>
   </section>
 
-  <!-- Langkah 1: Daftar FG & Kolom Album -->
+  <!-- Main Content -->
   <main class="container main-content">
+    <!-- Langkah 1: Daftar FG & Kolom Album -->
     <section class="section-block">
       <h2 class="section-label">1. Pilih Fotografer (FG) &amp; Spot Liputan</h2>
       <div id="fgGrid" class="fg-grid"></div>
@@ -48,108 +152,12 @@
     <!-- Langkah 2: Folder Sesi Jam & Galeri Foto -->
     <section id="gallerySection" class="section-block">
       <div class="gallery-head">
-        <div>
-          <span class="tag-live">2. Galeri Aktif</span>
-          <h2 id="activeAlbumTitle">Sunmori Lembang — Panorama</h2>
-          <p id="activeAlbumMeta" class="muted">FG: Cakra Hikari • Min. Tebus HD Rp 20.000/foto</p>
-        </div>
+        <span class="tag-live">2. Galeri Aktif</span>
+        <h2 id="activeAlbumTitle">Sunmori Lembang — Panorama Spot</h2>
+        <p id="activeAlbumMeta" class="muted">FG: Cakra Hikari Studio • Min. Tebus HD Rp 20.000/foto</p>
       </div>
 
       <div id="sessionTabs" class="session-tabs"></div>
       <div id="photoGrid" class="photo-grid"></div>
     </section>
 
-    <!-- Tutorial Tebus Foto -->
-    <section class="section-block tutorial-box">
-      <h2 class="section-title-center">Tutorial Tebus Foto</h2>
-      <div class="steps-grid">
-        <div class="step-card"><span>01</span><p>Cari foto kalian di folder sesi jam</p></div>
-        <div class="step-card"><span>02</span><p>Hubungi FG lewat tombol Tebus HD</p></div>
-        <div class="step-card"><span>03</span><p>Kirim kode file foto yang mau ditebus</p></div>
-        <div class="step-card"><span>04</span><p>Foto diedit Full HD, lalu lakukan transfer</p></div>
-        <div class="step-card"><span>05</span><p>Foto asli dikirim langsung setelah transfer</p></div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <p>PictRide &bull; Dikembangkan oleh Cakra Hikari untuk Fotografer Indonesia.</p>
-  </footer>
-
-  <!-- Modal Login / Daftar FG -->
-  <div id="authModal" class="modal hidden">
-    <div class="modal-card">
-      <button type="button" class="close-btn" onclick="closeModal('authModal')">✕</button>
-      <div class="modal-head">
-        <img src="/app-icon.png" alt="PictRide" class="modal-logo" />
-        <h3 id="authTitle">Masuk ke PictRide</h3>
-      </div>
-
-      <button type="button" class="btn-google" onclick="loginGoogle()">Lanjutkan dengan Google</button>
-      <div class="divider"><span>atau email</span></div>
-
-      <form onsubmit="handleEmailAuth(event)" class="form-stack">
-        <div id="registerFields" class="form-stack hidden">
-          <input type="text" id="inpName" placeholder="Nama Studio FG / Nama Lengkap" />
-          <input type="tel" id="inpWa" placeholder="Nomor WhatsApp FG (contoh: 628123456789)" />
-        </div>
-        <input type="email" id="inpEmail" required placeholder="Alamat Email" />
-        <input type="password" id="inpPass" required minlength="6" placeholder="Kata Sandi (min. 6 karakter)" />
-        <button type="submit" id="authSubmitBtn" class="btn-dark full">Masuk</button>
-      </form>
-
-      <p class="switch-text">
-        <button type="button" id="switchAuthBtn" onclick="toggleAuthMode()">Belum punya akun? Daftar FG</button>
-      </p>
-    </div>
-  </div>
-
-  <!-- Modal Tebus HD -->
-  <div id="redeemModal" class="modal hidden">
-    <div class="modal-card">
-      <button type="button" class="close-btn" onclick="closeModal('redeemModal')">✕</button>
-      <h3>Tebus File Original HD</h3>
-      <p id="redeemSubtitle" class="muted">Kode Foto: IMG_001.JPG</p>
-
-      <form onsubmit="submitWhatsAppOrder(event)" class="form-stack">
-        <label>Nominal Tebus HD (Minimal Rp 20.000)</label>
-        <input type="number" id="redeemPrice" min="20000" step="5000" value="20000" required />
-        <label>Nama / Jenis Motor / Plat Nomor</label>
-        <input type="text" id="redeemRider" required placeholder="Contoh: Rian - ZX25R Hitam" />
-        <button type="submit" class="btn-wa full">Kirim ke WhatsApp FG</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Studio FG & Super Admin -->
-  <div id="studioModal" class="modal hidden">
-    <div class="modal-card wide">
-      <button type="button" class="close-btn" onclick="closeModal('studioModal')">✕</button>
-      <h3>Studio Fotografer &amp; Kelola Album</h3>
-      <p id="studioUserLabel" class="muted"></p>
-
-      <form onsubmit="createAlbum(event)" class="form-stack studio-form">
-        <input type="text" id="albTitle" required placeholder="Judul Event / Spot (mis. Sunmori Lembang)" />
-        <input type="text" id="albSessions" required value="06:00 - 07:00 WIB, 07:00 - 08:00 WIB, 08:00 - 09:00 WIB" placeholder="Folder Sesi Jam (pisahkan koma)" />
-        <input type="number" id="albPrice" min="20000" step="5000" value="20000" required placeholder="Harga Tebus HD (Min. Rp 20.000)" />
-        <textarea id="albPhotos" rows="3" placeholder="Daftar URL Foto (opsional, 1 URL per baris)"></textarea>
-        <button type="submit" class="btn-dark full">+ Publikasikan Album ke Kolom FG</button>
-      </form>
-
-      <div id="studioAlbumList" class="studio-list"></div>
-
-      <div id="adminBox" class="admin-box hidden">
-        <h4>Super Admin Control — Cakra Hikari</h4>
-        <p class="muted">cakraproject.cp23@gmail.com</p>
-        <div id="adminLogList" class="studio-list"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Firebase Compat SDK v10 (Stabil di Semua Browser & Vercel) -->
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
-  <script src="app.js"></script>
-</body>
-</html>
