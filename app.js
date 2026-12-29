@@ -16,33 +16,33 @@ let currentUser = null;
 let userProfile = null;
 let chosenRole = "fg";
 let registerMode = false;
-let albums = [];
-let fgs = [];
-let curAlbum = null;
-let curFolderIdx = 0;
-let favs = [];
-let zoomedPhoto = null;
-let editAlbum = null;
-let editFolderIdx = 0;
-let avatarData = "";
+let allAlbums = [];
+let allPhotographers = [];
+let readerAlbum = null;
+let readerSetIdx = 0;
+let favorites = [];
+let lightboxPhoto = null;
+let editorAlbum = null;
+let editorSetIdx = 0;
+let avatarBase64 = "";
 
-window.openPage = function (id) {
-  document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-  document.getElementById("p-" + id).classList.add("active");
-  const btn = document.getElementById("m-" + id);
-  if (btn) btn.classList.add("active");
-  if (id === "fg") closeFgDetail();
-  window.scrollTo(0, 0);
+window.navTo = function (viewId) {
+  document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+  document.querySelectorAll(".nav-link").forEach((b) => b.classList.remove("active"));
+  const target = document.getElementById("view-" + viewId);
+  if (target) target.classList.add("active");
+  const navBtn = document.getElementById("nav-" + viewId);
+  if (navBtn) navBtn.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
 window.toggleTheme = function () {
-  const h = document.documentElement;
-  h.setAttribute("data-theme", h.getAttribute("data-theme") === "light" ? "dark" : "light");
+  const html = document.documentElement;
+  html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
 };
 
 window.openModal = function (id) {
-  if (id === "modalNewAlbum") document.getElementById("mDate").valueAsDate = new Date();
+  if (id === "modalCol") document.getElementById("colDate").valueAsDate = new Date();
   document.getElementById(id).classList.add("open");
 };
 
@@ -50,66 +50,66 @@ window.closeModal = function (id) {
   document.getElementById(id).classList.remove("open");
 };
 
-window.setRole = function (role) {
+window.chooseRole = function (role) {
   chosenRole = role;
-  document.getElementById("r-fg").classList.toggle("active", role === "fg");
-  document.getElementById("r-rider").classList.toggle("active", role === "rider");
+  document.getElementById("role-fg").classList.toggle("active", role === "fg");
+  document.getElementById("role-rider").classList.toggle("active", role === "rider");
 };
 
-window.toggleAuthMode = function () {
+window.toggleRegMode = function () {
   registerMode = !registerMode;
-  document.getElementById("regFields").style.display = registerMode ? "block" : "none";
-  document.getElementById("authTitle").textContent = registerMode ? "Daftar Akun Baru" : "Masuk ke PictRide";
-  document.getElementById("btnEmailSubmit").textContent = registerMode ? "Daftar Sekarang" : "Masuk";
-  document.getElementById("toggleInfo").textContent = registerMode ? "Sudah punya akun?" : "Belum punya akun?";
-  document.getElementById("toggleLink").textContent = registerMode ? "Masuk di sini" : "Daftar sekarang";
-  document.getElementById("authMsg").textContent = "";
+  document.getElementById("regExtras").style.display = registerMode ? "block" : "none";
+  document.getElementById("authTitle").textContent = registerMode ? "Daftar Akun PictRide" : "Masuk ke PictRide";
+  document.getElementById("authBtn").textContent = registerMode ? "Daftar Sekarang" : "Masuk";
+  document.getElementById("toggleTxt").textContent = registerMode ? "Sudah punya akun?" : "Belum punya akun?";
+  document.getElementById("toggleBtn").textContent = registerMode ? "Masuk di sini" : "Daftar sekarang";
+  document.getElementById("authStatus").textContent = "";
 };
 
-window.loginGoogle = async function () {
-  const msg = document.getElementById("authMsg");
-  msg.textContent = "Membuka login Google...";
+window.signInGoogle = async function () {
+  const statusEl = document.getElementById("authStatus");
+  statusEl.textContent = "Membuka login Google...";
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
     const res = await auth.signInWithPopup(provider);
-    await syncUserDoc(res.user, chosenRole);
-    msg.textContent = "";
+    await ensureUserDoc(res.user, chosenRole);
+    statusEl.textContent = "";
   } catch (err) {
-    msg.textContent = "Gagal: " + err.message;
+    statusEl.textContent = "Gagal: " + err.message;
   }
 };
 
-window.submitEmail = async function () {
-  const email = document.getElementById("inEmail").value.trim();
-  const pass = document.getElementById("inPass").value;
-  const msg = document.getElementById("authMsg");
+window.signInEmail = async function () {
+  const email = document.getElementById("authEmail").value.trim();
+  const pass = document.getElementById("authPass").value;
+  const statusEl = document.getElementById("authStatus");
   if (!email || pass.length < 6) {
-    msg.textContent = "Masukkan email valid & password minimal 6 karakter.";
+    statusEl.textContent = "Isi email valid & password minimal 6 karakter.";
     return;
   }
-  msg.textContent = "Memproses...";
+  statusEl.textContent = "Memproses akun...";
   try {
     if (registerMode) {
-      const name = document.getElementById("inName").value.trim() || email.split("@")[0];
-      const wa = document.getElementById("inWa").value.trim();
-      const ig = document.getElementById("inIg").value.trim().replace(/^@/, "");
+      const name = document.getElementById("regName").value.trim() || email.split("@")[0];
+      const wa = document.getElementById("regWa").value.trim();
+      const ig = document.getElementById("regIg").value.trim().replace(/^@/, "");
       const res = await auth.createUserWithEmailAndPassword(email, pass);
-      await syncUserDoc(res.user, chosenRole, { name, whatsapp: wa, instagram: ig });
+      await ensureUserDoc(res.user, chosenRole, { name, whatsapp: wa, instagram: ig });
     } else {
       const res = await auth.signInWithEmailAndPassword(email, pass);
-      await syncUserDoc(res.user, chosenRole);
+      await ensureUserDoc(res.user, chosenRole);
     }
-    msg.textContent = "";
+    statusEl.textContent = "";
   } catch (err) {
-    msg.textContent = "Gagal: " + err.message;
+    statusEl.textContent = "Gagal: " + err.message;
   }
 };
 
-window.logoutNow = function () {
+window.doLogout = function () {
   auth.signOut();
 };
 
-async function syncUserDoc(user, roleChoice, extra = {}) {
+async function ensureUserDoc(user, roleChoice, extra = {}) {
   const ref = db.collection("users").doc(user.uid);
   const snap = await ref.get();
   const isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL;
@@ -123,8 +123,8 @@ async function syncUserDoc(user, roleChoice, extra = {}) {
       status: isAdmin || roleChoice === "rider" ? "approved" : "pending",
       whatsapp: extra.whatsapp || "",
       instagram: extra.instagram || "",
-      bio: "Fotografer Otomotif di PictRide.",
-      linkName: "",
+      bio: "Official Motorsport Photographer at PictRide.",
+      linkTitle: "",
       linkUrl: "",
       avatar: user.photoURL || "app-icon.png",
       createdAt: Date.now()
@@ -143,128 +143,117 @@ async function syncUserDoc(user, roleChoice, extra = {}) {
 
 auth.onAuthStateChanged(async (user) => {
   currentUser = user;
-  const authSec = document.getElementById("authSection");
-  const dashSec = document.getElementById("dashSection");
-  const mStudio = document.getElementById("m-studio");
+  const authCard = document.getElementById("authCard");
+  const studioDash = document.getElementById("studioDash");
+  const navStudio = document.getElementById("nav-studio");
 
   if (!user) {
-    authSec.style.display = "block";
-    dashSec.style.display = "none";
-    mStudio.textContent = "Masuk / Studio";
+    authCard.style.display = "block";
+    studioDash.style.display = "none";
+    navStudio.textContent = "Studio / Login";
     return;
   }
 
-  await syncUserDoc(user, chosenRole);
-  authSec.style.display = "none";
-  dashSec.style.display = "block";
-  mStudio.textContent = userProfile.name;
-  document.getElementById("userTitle").textContent = userProfile.name;
-  document.getElementById("userBadge").textContent =
+  await ensureUserDoc(user, chosenRole);
+  authCard.style.display = "none";
+  studioDash.style.display = "block";
+  navStudio.textContent = userProfile.name;
+  document.getElementById("dashName").textContent = userProfile.name;
+  document.getElementById("dashBadge").textContent =
     userProfile.role === "admin"
-      ? "ADMIN UTAMA • CAKRA HIKARI"
+      ? "SUPER ADMIN • CAKRA HIKARI"
       : userProfile.role === "fg"
-      ? "FG • " + userProfile.status.toUpperCase()
-      : "AKUN RIDERS";
+      ? "PHOTOGRAPHER • " + userProfile.status.toUpperCase()
+      : "RIDERS ACCOUNT";
 
-  document.getElementById("boxPending").style.display = "none";
-  document.getElementById("boxRider").style.display = "none";
-  document.getElementById("boxFg").style.display = "none";
+  document.getElementById("pendingBox").style.display = "none";
+  document.getElementById("riderBox").style.display = "none";
+  document.getElementById("fgBox").style.display = "none";
 
   if (userProfile.role === "rider") {
-    document.getElementById("boxRider").style.display = "block";
+    document.getElementById("riderBox").style.display = "block";
   } else if (userProfile.status !== "approved" && userProfile.role !== "admin") {
-    document.getElementById("boxPending").style.display = "block";
+    document.getElementById("pendingBox").style.display = "block";
   } else {
-    document.getElementById("boxFg").style.display = "block";
-    loadProfileForm();
-    await loadMyAlbums();
+    document.getElementById("fgBox").style.display = "block";
+    fillProfileInputs();
+    await loadMyCollections();
     if (userProfile.role === "admin") {
-      document.getElementById("st-admin").style.display = "inline-block";
-      await loadAdminUsers();
+      document.getElementById("stab-admin").style.display = "inline-block";
+      await loadAdminPanel();
     }
   }
 });
 
-window.openStudioTab = function (t) {
-  ["album", "profil", "admin"].forEach((k) => {
-    document.getElementById("st-" + k).classList.toggle("active", k === t);
-    document.getElementById("sp-" + k).style.display = k === t ? "block" : "none";
+window.switchStudio = function (tab) {
+  ["cols", "prof", "admin"].forEach((k) => {
+    document.getElementById("stab-" + k).classList.toggle("active", k === tab);
+    document.getElementById("spanel-" + k).style.display = k === tab ? "block" : "none";
   });
 };
 
-function loadProfileForm() {
-  document.getElementById("prevAvatar").src = userProfile.avatar || "app-icon.png";
-  document.getElementById("pName").value = userProfile.name || "";
-  document.getElementById("pBio").value = userProfile.bio || "";
-  document.getElementById("pWa").value = userProfile.whatsapp || "";
-  document.getElementById("pIg").value = userProfile.instagram || "";
-  document.getElementById("pLinkName").value = userProfile.linkName || "";
-  document.getElementById("pLinkUrl").value = userProfile.linkUrl || "";
-  avatarData = userProfile.avatar || "app-icon.png";
+function fillProfileInputs() {
+  document.getElementById("avatarPreview").src = userProfile.avatar || "app-icon.png";
+  document.getElementById("profName").value = userProfile.name || "";
+  document.getElementById("profBio").value = userProfile.bio || "";
+  document.getElementById("profWa").value = userProfile.whatsapp || "";
+  document.getElementById("profIg").value = userProfile.instagram || "";
+  document.getElementById("profLinkTitle").value = userProfile.linkTitle || "";
+  document.getElementById("profLinkUrl").value = userProfile.linkUrl || "";
+  avatarBase64 = userProfile.avatar || "app-icon.png";
 }
 
-window.changeAvatar = async function (e) {
-  const f = e.target.files[0];
-  if (!f) return;
-  avatarData = await resizeImg(f, 300, 0.78);
-  document.getElementById("prevAvatar").src = avatarData;
+window.previewAvatarFile = async function (e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  avatarBase64 = await compressPhoto(file, 320, 0.78);
+  document.getElementById("avatarPreview").src = avatarBase64;
 };
 
-window.saveProfile = async function () {
+window.saveFgProfile = async function () {
   const upd = {
-    name: document.getElementById("pName").value.trim() || userProfile.name,
-    bio: document.getElementById("pBio").value.trim(),
-    whatsapp: document.getElementById("pWa").value.trim().replace(/[^0-9]/g, ""),
-    instagram: document.getElementById("pIg").value.trim().replace(/^@/, ""),
-    linkName: document.getElementById("pLinkName").value.trim(),
-    linkUrl: document.getElementById("pLinkUrl").value.trim(),
-    avatar: avatarData
+    name: document.getElementById("profName").value.trim() || userProfile.name,
+    bio: document.getElementById("profBio").value.trim(),
+    whatsapp: document.getElementById("profWa").value.trim().replace(/[^0-9]/g, ""),
+    instagram: document.getElementById("profIg").value.trim().replace(/^@/, ""),
+    linkTitle: document.getElementById("profLinkTitle").value.trim(),
+    linkUrl: document.getElementById("profLinkUrl").value.trim(),
+    avatar: avatarBase64
   };
   await db.collection("users").doc(currentUser.uid).update(upd);
   Object.assign(userProfile, upd);
-  alert("Profil berhasil disimpan!");
-  loadAllPublic();
+  document.getElementById("dashName").textContent = userProfile.name;
+  alert("Profil & Bio berhasil disimpan!");
+  await loadHomeData();
 };
 
-async function loadAdminUsers() {
+async function loadAdminPanel() {
   const snap = await db.collection("users").get();
-  const box = document.getElementById("adminList");
-  box.innerHTML = "";
+  const listEl = document.getElementById("adminUsersWrap");
+  listEl.innerHTML = "";
   snap.forEach((doc) => {
     const u = doc.data();
     if (u.role === "admin") return;
-    const div = document.createElement("div");
-    div.className = "panel-box row-between";
-    div.innerHTML = `
+    const row = document.createElement("div");
+    row.className = "admin-row";
+    row.innerHTML = `
       <div>
-        <strong>${u.name}</strong> (${u.role.toUpperCase()} - ${u.status.toUpperCase()})
-        <div class="muted-sm">${u.email} • WA: ${u.whatsapp || "-"}</div>
+        <strong>${u.name}</strong> <span class="badge">${u.role.toUpperCase()} • ${u.status.toUpperCase()}</span>
+        <div class="muted">${u.email} • WA: ${u.whatsapp || "-"} • IG: @${u.instagram || "-"}</div>
       </div>
       <div style="display:flex;gap:6px;">
-        ${u.role === "fg" && u.status !== "approved" ? `<button type="button" class="btn" onclick="setFgStatus('${u.uid}','approved')">Setujui</button>` : ""}
-        ${u.role === "fg" && u.status === "approved" ? `<button type="button" class="btn-ghost" onclick="setFgStatus('${u.uid}','pending')">Tangguhkan</button>` : ""}
-        <button type="button" class="btn-danger" onclick="delUser('${u.uid}')">Hapus</button>
+        ${u.role === "fg" && u.status !== "approved" ? `<button type="button" class="btn-dark" onclick="setFgApproval('${u.uid}','approved')">Setujui FG</button>` : ""}
+        ${u.role === "fg" && u.status === "approved" ? `<button type="button" class="btn-outline" onclick="setFgApproval('${u.uid}','pending')">Tangguhkan</button>` : ""}
+        <button type="button" class="btn-danger" onclick="deleteAccount('${u.uid}')">Hapus</button>
       </div>
     `;
-    box.appendChild(div);
+    listEl.appendChild(row);
   });
 }
 
-window.setFgStatus = async function (uid, status) {
+window.setFgApproval = async function (uid, status) {
   await db.collection("users").doc(uid).update({ status });
-  loadAdminUsers();
-  loadAllPublic();
+  await loadAdminPanel();
+  await loadHomeData();
 };
 
-window.delUser = async function (uid) {
-  if (!confirm("Hapus akun ini?")) return;
-  await db.collection("users").doc(uid).delete();
-  loadAdminUsers();
-  loadAllPublic();
-};
-
-window.saveNewAlbum = async function () {
-  const title = document.getElementById("mTitle").value.trim();
-  const date = document.getElementById("mDate").value;
-  const startTime = document.getElementById("mStart").value;
-  const endTime = document.getElementById("mEnd").value;
