@@ -3,146 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PictRide — Client Galleries &amp; Hunting Foto Komunitas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            canvas: '#FAFAFA',
-            ink: '#141414',
-            muted: '#6E6E73',
-            hairline: '#E6E6E6',
-          }
-        }
-      }
-    }
-  </script>
+  <title>PictRide — Cari & Tebus Foto Riding HD</title>
+  <link rel="icon" type="image/png" href="/app-icon.png" />
+  <link rel="apple-touch-icon" href="/app-icon.png" />
+  <script src="https://tailwindcss.com"></script>
+  <link href="https://googleapis.com" rel="stylesheet" />
   <style>
-    :root {
-      --bg-canvas: #FAFAFA;
-      --text-ink: #141414;
-      --text-muted: #6E6E73;
-      --border-hairline: #E6E6E6;
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; color: #0F172A; }
+    .wm-box { position: relative; overflow: hidden; }
+    .wm-tag {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.15);
     }
-    html { scroll-behavior: smooth; }
-    .gallery-card {
-      position: relative;
-      overflow: hidden;
-      background-color: #FFFFFF;
-      border: 1px solid var(--border-hairline);
-      transition: border-color 0.25s ease;
-    }
-    .gallery-card:hover { border-color: var(--text-ink); }
-    .gallery-card img {
-      transition: transform 0.6s ease;
-      user-select: none;
-      -webkit-user-drag: none;
-    }
-    .gallery-card:hover img { transform: scale(1.03); }
-    .watermark-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: repeating-linear-gradient(
-        -35deg,
-        rgba(255, 255, 255, 0.04),
-        rgba(255, 255, 255, 0.04) 40px,
-        rgba(0, 0, 0, 0.04) 40px,
-        rgba(0, 0, 0, 0.04) 80px
-      );
-    }
-    .watermark-badge {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1rem;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.85);
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      padding: 0.35rem 0.9rem;
-      backdrop-filter: blur(2px);
-    }
-    .session-tab {
-      border: 1px solid var(--border-hairline);
-      background-color: #FFFFFF;
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      padding: 0.5rem 1rem;
-      cursor: pointer;
-    }
-    .session-tab:hover { border-color: var(--text-ink); color: var(--text-ink); }
-    .session-tab.active {
-      background-color: var(--text-ink);
-      border-color: var(--text-ink);
-      color: #FFFFFF;
+    .wm-tag span {
+      color: rgba(255,255,255,0.85); font-weight: 700; font-size: 13px;
+      letter-spacing: 0.25em; border: 1px solid rgba(255,255,255,0.6);
+      padding: 4px 12px; border-radius: 4px; text-transform: uppercase;
     }
   </style>
 </head>
-<body class="bg-canvas text-ink font-sans antialiased">
+<body class="antialiased">
 
-  <!-- Navigasi Utama -->
-  <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md border-b border-hairline">
-    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-      <a href="#top" class="flex items-center gap-3">
-        <span class="font-serif text-2xl tracking-[0.22em] uppercase font-medium">PictRide</span>
-        <span class="hidden sm:inline-block text-[10px] uppercase tracking-[0.25em] text-muted border-l border-hairline pl-3">by Cakra Hikari</span>
+  <!-- HEADER SIMPEL (MEMPERTAHANKAN LOGO WEBSITE & APLIKASI) -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5">
+        <img src="/app-icon.png" onerror="this.style.display='none'" alt="Logo PictRide" class="w-9 h-9 rounded-xl object-cover border border-slate-200" />
+        <div>
+          <span class="font-bold text-lg tracking-tight text-slate-900 block leading-none">PictRide</span>
+          <span class="text-[10px] text-slate-500 font-medium">by Cakra Hikari</span>
+        </div>
       </a>
 
-      <nav class="hidden md:flex items-center gap-10 text-xs uppercase tracking-[0.2em] text-muted">
-        <a href="#daftar-fg" class="hover:text-ink transition-colors">Daftar FG</a>
-        <a href="#client-galleries" class="hover:text-ink transition-colors">Client Galleries</a>
-        <a href="#cara-tebus" class="hover:text-ink transition-colors">Tebus HD</a>
-      </nav>
-
-      <div class="flex items-center gap-3">
-        <!-- Belum Login -->
-        <div id="authLoggedOut" class="flex items-center gap-3">
-          <button
-            type="button"
-            onclick="document.getElementById('authModal').style.display='flex'; document.getElementById('authModalTitle').textContent='Masuk ke PictRide'; document.getElementById('registerNameGroup').style.display='none'; document.getElementById('registerRoleGroup').style.display='none'; document.getElementById('authSubmitBtn').textContent='Masuk dengan Email'; window._authMode='login';"
-            class="text-xs uppercase tracking-[0.18em] px-4 py-2.5 text-ink hover:opacity-70 transition cursor-pointer"
-          >
-            Masuk
+      <div class="flex items-center gap-2">
+        <!-- Tombol Sebelum Login -->
+        <div id="navGuest" class="flex items-center gap-2">
+          <button type="button" onclick="bukaModal('modalLogin')" class="px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer">
+            Masuk FG / Admin
           </button>
-          <button
-            type="button"
-            onclick="document.getElementById('authModal').style.display='flex'; document.getElementById('authModalTitle').textContent='Daftar Akun PictRide'; document.getElementById('registerNameGroup').style.display='block'; document.getElementById('registerRoleGroup').style.display='block'; document.getElementById('authSubmitBtn').textContent='Buat Akun Sekarang'; window._authMode='register';"
-            class="text-xs uppercase tracking-[0.18em] px-5 py-2.5 bg-ink text-white hover:bg-neutral-800 transition cursor-pointer"
-          >
-            Daftar FG / Klien
+          <button type="button" onclick="bukaModal('modalDaftar')" class="px-3.5 py-2 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg cursor-pointer">
+            Daftar FG
           </button>
         </div>
 
-        <!-- Sudah Login -->
-        <div id="authLoggedIn" style="display:none;" class="items-center gap-3">
-          <span id="userRoleBadge" class="text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 border border-hairline bg-white text-muted">Member</span>
-          <span id="userDisplayEmail" class="hidden sm:inline text-xs text-muted max-w-[150px] truncate"></span>
-          <button
-            type="button"
-            onclick="document.getElementById('dashboardModal').style.display='flex'; if(window.loadAdminLogs) window.loadAdminLogs();"
-            class="text-xs uppercase tracking-[0.16em] px-4 py-2 border border-ink hover:bg-ink hover:text-white transition cursor-pointer"
-          >
-            Studio
+        <!-- Tombol Setelah Login -->
+        <div id="navUser" style="display:none;" class="items-center gap-2">
+          <span id="badgeRole" class="text-[11px] font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-md">FG</span>
+          <button type="button" onclick="bukaStudio()" class="px-3.5 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg cursor-pointer">
+            + Kelola Album
           </button>
-          <button
-            type="button"
-            onclick="if(window.fbAuth) window.fbAuth.signOut();"
-            class="text-xs uppercase tracking-[0.16em] text-muted hover:text-ink transition cursor-pointer"
-          >
+          <button type="button" onclick="keluarAkun()" class="px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg cursor-pointer">
             Keluar
           </button>
         </div>
@@ -150,690 +61,121 @@
     </div>
   </header>
 
-  <!-- Hero -->
-  <section id="top" class="border-b border-hairline bg-white">
-    <div class="max-w-5xl mx-auto px-6 py-20 text-center">
-      <p class="text-[11px] uppercase tracking-[0.32em] text-muted mb-5">Curated Motorsport, Cycling &amp; Running Galleries</p>
-      <h1 class="font-serif text-4xl sm:text-6xl leading-[1.08] font-normal tracking-tight mb-6">
-        Setiap Tikungan, Ritme, dan Momen dalam Kualitas HD.
+  <!-- HERO & PENCARIAN CEPAT UNTUK RIDER -->
+  <section class="bg-white border-b border-slate-200 py-10 px-4">
+    <div class="max-w-3xl mx-auto text-center">
+      <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-3">
+        Cari Foto Riding Kamu dengan Mudah
       </h1>
-      <p class="max-w-2xl mx-auto text-sm sm:text-base text-muted leading-relaxed font-light mb-10">
-        Pilih fotografer lapangan favoritmu, masuk ke folder sesi jam lintasan, dan tebus file asli tanpa watermark mulai dari <span class="text-ink font-medium">Rp 20.000</span>.
+      <p class="text-sm text-slate-600 mb-6">
+        Pilih fotografer atau lokasi spot di bawah, buka folder jam melintas, lalu tebus file HD tanpa watermark mulai <strong class="text-slate-900">Rp 20.000</strong>.
       </p>
 
-      <div class="max-w-2xl mx-auto flex flex-col sm:flex-row gap-3">
+      <div class="flex flex-col sm:flex-row gap-2 max-w-xl mx-auto">
         <input
           type="text"
-          id="globalSearchInput"
-          oninput="window.renderFgList()"
-          placeholder="Cari nama FG, spot (mis. Lembang, Sudirman), atau tanggal..."
-          class="flex-1 bg-canvas border border-hairline px-5 py-3.5 text-sm focus:outline-none focus:border-ink"
+          id="inputCari"
+          oninput="renderSemuaAlbum()"
+          placeholder="Ketik nama FG, lokasi (mis. Lembang, Sudirman)..."
+          class="flex-1 px-4 py-3 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-slate-900"
         />
-        <select id="categoryFilter" onchange="window.renderFgList()" class="bg-canvas border border-hairline px-4 py-3.5 text-xs uppercase tracking-[0.16em] text-ink focus:outline-none focus:border-ink">
+        <select id="filterKategori" onchange="renderSemuaAlbum()" class="px-4 py-3 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none">
           <option value="all">Semua Kategori</option>
           <option value="Sunmori / Motor">Sunmori / Motor</option>
           <option value="Roadbike / Sepeda">Roadbike / Sepeda</option>
-          <option value="Running / Marathon">Running / Marathon</option>
-          <option value="Trackday / Sirkuit">Trackday / Sirkuit</option>
+          <option value="Running / Lari">Running / Lari</option>
+          <option value="Trackday">Trackday</option>
         </select>
       </div>
     </div>
   </section>
 
-  <!-- Section 1: Daftar FG + Kolom Album per FG -->
-  <section id="daftar-fg" class="max-w-7xl mx-auto px-6 py-20 border-b border-hairline">
-    <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-      <div>
-        <p class="text-[11px] uppercase tracking-[0.28em] text-muted mb-2">Photographer Directory</p>
-        <h2 class="font-serif text-3xl sm:text-4xl font-normal">Daftar Fotografer (FG) &amp; Kolom Album</h2>
-      </div>
-      <p class="text-xs text-muted max-w-md">Klik kartu album milik FG untuk membuka folder sesi jam dan melihat seluruh foto.</p>
-    </div>
-    <div id="fgDirectoryContainer" class="space-y-12"></div>
-  </section>
-
-  <!-- Section 2: Client Galleries & Folder Sesi Jam -->
-  <section id="client-galleries" class="max-w-7xl mx-auto px-6 py-20 border-b border-hairline">
-    <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
-      <div>
-        <div class="flex items-center gap-3 mb-2">
-          <span class="text-[11px] uppercase tracking-[0.28em] text-muted">Client Gallery Workspace</span>
-          <span class="text-[10px] uppercase tracking-[0.2em] px-2.5 py-0.5 bg-ink text-white">Galeri Aktif</span>
+  <!-- TUTORIAL TEBUS FOTO (SESUAI ALUR ANDA) -->
+  <section class="max-w-6xl mx-auto px-4 pt-8">
+    <div class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-4">Tutorial Tebus Foto HD</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
+        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
+          <span class="font-bold text-amber-400 block mb-1">1. Cari Foto Kalian</span>
+          <p class="text-slate-300">Pilih album FG dan klik folder sesi jam saat kalian melintas.</p>
         </div>
-        <h2 id="activeAlbumTitle" class="font-serif text-3xl sm:text-4xl font-normal">Sunmori Lembang — Panorama Spot</h2>
-        <p id="activeAlbumMeta" class="text-xs text-muted mt-2 tracking-wide">Oleh Cakra Hikari Studio • Minggu, 27 Des 2026 • Minimal Tebus HD Rp 20.000/foto</p>
-      </div>
-      <div class="flex flex-col gap-2">
-        <span class="text-[10px] uppercase tracking-[0.22em] text-muted">Pilih Folder Sesi Jam:</span>
-        <div id="sessionFoldersBar" class="flex flex-wrap gap-2"></div>
-      </div>
-    </div>
-    <div id="photoGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
-  </section>
-
-  <!-- Section 3: Cara Tebus HD -->
-  <section id="cara-tebus" class="max-w-7xl mx-auto px-6 py-20">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
-      <div class="border-t border-hairline pt-6">
-        <span class="font-serif italic text-2xl text-muted">01.</span>
-        <h3 class="text-xs uppercase tracking-[0.22em] font-medium mt-3 mb-2">Pilih FG &amp; Sesi Jam</h3>
-        <p class="text-sm text-muted font-light leading-relaxed">Buka kolom album fotografer yang bertugas di lokasi, lalu klik folder sesi jam saat kamu melintas.</p>
-      </div>
-      <div class="border-t border-hairline pt-6">
-        <span class="font-serif italic text-2xl text-muted">02.</span>
-        <h3 class="text-xs uppercase tracking-[0.22em] font-medium mt-3 mb-2">Tebus HD Minimal Rp 20.000</h3>
-        <p class="text-sm text-muted font-light leading-relaxed">Klik tombol Tebus HD pada foto pilihanmu dan konfirmasi nominal minimal Rp 20.000 langsung ke FG.</p>
-      </div>
-      <div class="border-t border-hairline pt-6">
-        <span class="font-serif italic text-2xl text-muted">03.</span>
-        <h3 class="text-xs uppercase tracking-[0.22em] font-medium mt-3 mb-2">Terima File Original</h3>
-        <p class="text-sm text-muted font-light leading-relaxed">Fotografer mengirimkan file asli resolusi penuh tanpa watermark setelah bukti pembayaran dikonfirmasi.</p>
+        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
+          <span class="font-bold text-amber-400 block mb-1">2. Hubungi FG</span>
+          <p class="text-slate-300">Klik tombol <strong>Tebus Foto</strong> untuk langsung terhubung ke WhatsApp FG.</p>
+        </div>
+        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
+          <span class="font-bold text-amber-400 block mb-1">3. Kirim File Pilihan</span>
+          <p class="text-slate-300">Kode &amp; pratinjau file yang mau ditebus otomatis terkirim ke FG.</p>
+        </div>
+        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
+          <span class="font-bold text-amber-400 block mb-1">4. Edit Full HD &amp; Transfer</span>
+          <p class="text-slate-300">Foto akan diedit Full HD oleh FG, kemudian lakukan transfer (min. Rp 20.000).</p>
+        </div>
+        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
+          <span class="font-bold text-amber-400 block mb-1">5. Foto Langsung Dikirim</span>
+          <p class="text-slate-300">File asli Full HD tanpa watermark langsung dikirim setelah transfer terkonfirmasi.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Footer -->
-  <footer class="border-t border-hairline bg-white">
-    <div class="max-w-7xl mx-auto px-6 py-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
-      <div>
-        <span class="font-serif text-lg tracking-[0.2em] uppercase text-ink mr-3">PictRide</span>
-        <span>Dikembangkan oleh Cakra Hikari untuk Fotografer Indonesia.</span>
-      </div>
-      <div class="tracking-[0.15em] uppercase text-[11px]">pict-ride.vercel.app &bull; Minimal Tebus HD Rp 20.000</div>
+  <!-- DAFTAR ALBUM & FOTOGRAFER -->
+  <section class="max-w-6xl mx-auto px-4 py-10">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-xl font-bold text-slate-900">1. Pilih Album Fotografer (FG)</h2>
+      <span class="text-xs text-slate-500">Klik kartu untuk membuka foto</span>
     </div>
+    <div id="wadahAlbum" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </section>
+
+  <!-- GALERI FOTO & FOLDER SESI JAM -->
+  <section id="areaGaleri" class="max-w-6xl mx-auto px-4 pb-16">
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8">
+      <div class="border-b border-slate-200 pb-5 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Galeri Aktif</span>
+          <h2 id="judulGaleriAktif" class="text-2xl font-bold text-slate-900 mt-1">Sunmori Lembang — Panorama</h2>
+          <p id="infoGaleriAktif" class="text-xs text-slate-500 mt-1">FG: Cakra Hikari Studio • Harga Tebus: Rp 20.000 / foto</p>
+        </div>
+        <div>
+          <span class="text-[11px] font-semibold text-slate-500 block mb-2">Filter Folder Sesi Jam:</span>
+          <div id="wadahFolderJam" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <div id="wadahFoto" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-8 px-4 text-center text-xs text-slate-500">
+    &copy; 2026 PictRide Indonesia — Dikembangkan oleh Cakra Hikari.
   </footer>
 
-  <!-- MODAL 1: Login & Daftar -->
-  <div id="authModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.65); align-items:center; justify-content:center; padding:16px;">
-    <div class="bg-white border border-hairline w-full max-w-md p-8 relative shadow-2xl">
-      <button type="button" onclick="document.getElementById('authModal').style.display='none'" class="absolute top-5 right-5 text-xs uppercase tracking-widest text-muted hover:text-ink cursor-pointer">Tutup ✕</button>
-      <p class="text-[10px] uppercase tracking-[0.28em] text-muted mb-2">PictRide Account</p>
-      <h3 id="authModalTitle" class="font-serif text-3xl font-normal mb-6">Masuk ke PictRide</h3>
-
-      <button type="button" onclick="window.handleGoogleLogin()" class="w-full border border-ink py-3 px-4 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.18em] hover:bg-ink hover:text-white transition mb-6 cursor-pointer">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/></svg>
-        Lanjutkan dengan Google
-      </button>
-
-      <div class="relative flex py-2 items-center mb-6">
-        <div class="grow border-t border-hairline"></div>
-        <span class="shrink mx-4 text-[10px] uppercase tracking-[0.2em] text-muted">atau Email</span>
-        <div class="grow border-t border-hairline"></div>
+  <!-- MODAL LOGIN -->
+  <div id="modalLogin" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.65); align-items:center; justify-content:center; padding:16px;">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6 sm:p-8 relative shadow-xl">
+      <button type="button" onclick="tutupModal('modalLogin')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-900 font-bold text-sm cursor-pointer">✕</button>
+      <div class="flex items-center gap-2.5 mb-4">
+        <img src="/app-icon.png" onerror="this.style.display='none'" alt="Logo" class="w-8 h-8 rounded-lg" />
+        <h3 class="text-xl font-bold">Masuk ke PictRide</h3>
       </div>
 
-      <form onsubmit="window.handleEmailSubmit(event)" class="space-y-4">
-        <div id="registerNameGroup" style="display:none;">
-          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Nama Lengkap / Nama Studio FG</label>
-          <input type="text" id="authName" class="w-full border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" placeholder="Contoh: Raka MotoShoot" />
-        </div>
-        <div id="registerRoleGroup" style="display:none;">
-          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Daftar Sebagai</label>
-          <select id="authRole" class="w-full border border-hairline px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-ink">
-            <option value="client">Klien / Rider / Runner (Tebus Foto HD)</option>
-            <option value="fg">Fotografer / FG (Buka Kolom Album)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Alamat Email</label>
-          <input type="email" id="authEmail" required class="w-full border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" placeholder="nama@email.com" />
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Kata Sandi</label>
-          <input type="password" id="authPassword" required minlength="6" class="w-full border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" placeholder="Minimal 6 karakter" />
-        </div>
-        <button type="submit" id="authSubmitBtn" class="w-full bg-ink text-white py-3 text-xs uppercase tracking-[0.2em] hover:bg-neutral-800 transition cursor-pointer">
-          Masuk dengan Email
+      <button type="button" onclick="loginGoogle()" class="w-full py-3 px-4 border border-slate-300 rounded-xl text-xs font-bold flex items-center justify-center gap-2 hover:bg-slate-50 mb-4 cursor-pointer">
+        <span>G</span> Lanjutkan dengan Google
+      </button>
+
+      <form onsubmit="loginEmail(event)" class="space-y-3">
+        <input type="email" id="loginEmailInput" required placeholder="Alamat Email" class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl" />
+        <input type="password" id="loginPassInput" required placeholder="Kata Sandi" class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl" />
+        <button type="submit" class="w-full py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-slate-800 cursor-pointer">
+          Masuk Sekarang
         </button>
       </form>
-
-      <p class="text-xs text-muted text-center mt-6">
-        <span id="authSwitchText">Belum punya akun?</span>
-        <button
-          type="button"
-          id="btnToggleAuthMode"
-          onclick="var isReg = window._authMode !== 'register'; window._authMode = isReg ? 'register' : 'login'; document.getElementById('authModalTitle').textContent = isReg ? 'Daftar Akun PictRide' : 'Masuk ke PictRide'; document.getElementById('registerNameGroup').style.display = isReg ? 'block' : 'none'; document.getElementById('registerRoleGroup').style.display = isReg ? 'block' : 'none'; document.getElementById('authSubmitBtn').textContent = isReg ? 'Buat Akun Sekarang' : 'Masuk dengan Email'; document.getElementById('authSwitchText').textContent = isReg ? 'Sudah memiliki akun?' : 'Belum punya akun?'; this.textContent = isReg ? 'Masuk di sini' : 'Daftar sekarang';"
-          class="text-ink underline ml-1 cursor-pointer"
-        >
-          Daftar sekarang
-        </button>
+      <p class="text-xs text-center text-slate-500 mt-4">
+        Belum punya akun FG? <button type="button" onclick="tutupModal('modalLogin'); bukaModal('modalDaftar');" class="text-slate-900 font-bold underline cursor-pointer">Daftar di sini</button>
       </p>
     </div>
   </div>
 
-  <!-- MODAL 2: Tebus Foto HD -->
-  <div id="redeemModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.65); align-items:center; justify-content:center; padding:16px;">
-    <div class="bg-white border border-hairline w-full max-w-lg p-8 relative shadow-2xl">
-      <button type="button" onclick="document.getElementById('redeemModal').style.display='none'" class="absolute top-5 right-5 text-xs uppercase tracking-widest text-muted hover:text-ink cursor-pointer">Tutup ✕</button>
-      <p class="text-[10px] uppercase tracking-[0.28em] text-muted mb-1">Lisensi Personal High-Resolution</p>
-      <h3 class="font-serif text-3xl font-normal mb-4">Tebus File Original HD</h3>
-
-      <div class="flex gap-4 items-center bg-canvas border border-hairline p-4 mb-6">
-        <img id="redeemPreviewImg" src="" alt="Preview" class="w-20 h-20 object-cover border border-hairline" />
-        <div class="text-xs space-y-1">
-          <p id="redeemPhotoCode" class="font-medium uppercase tracking-wider text-ink">IMG_001.JPG</p>
-          <p id="redeemFgName" class="text-muted">FG: Cakra Hikari</p>
-          <p id="redeemSessionLabel" class="text-muted">Sesi: 07:00 - 08:00 WIB</p>
-        </div>
-      </div>
-
-      <form onsubmit="window.handleRedeemSubmit(event)" class="space-y-4">
-        <div>
-          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Nominal Tebus HD (Minimal Rp 20.000)</label>
-          <input type="number" id="redeemAmountInput" min="20000" step="5000" value="20000" required class="w-full border border-hairline px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-ink" />
-          <p class="text-[11px] text-muted mt-1">Standar platform: tebus foto HD minimal Rp 20.000 per file.</p>
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Nomor WhatsApp / Nama Pengirim</label>
-          <input type="text" id="redeemContactInput" required placeholder="Contoh: 08123456789 / Rian" class="w-full border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" />
-        </div>
-        <button type="submit" class="w-full bg-ink text-white py-3.5 text-xs uppercase tracking-[0.22em] hover:bg-neutral-800 transition cursor-pointer">
-          Konfirmasi &amp; Hubungi FG via WhatsApp
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 3: Studio FG & Super Admin -->
-  <div id="dashboardModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.65); align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
-    <div class="bg-white border border-hairline w-full max-w-3xl p-8 my-8 relative shadow-2xl">
-      <button type="button" onclick="document.getElementById('dashboardModal').style.display='none'" class="absolute top-5 right-5 text-xs uppercase tracking-widest text-muted hover:text-ink cursor-pointer">Tutup ✕</button>
-      <p class="text-[10px] uppercase tracking-[0.28em] text-muted mb-1">Workspace</p>
-      <h3 class="font-serif text-3xl font-normal mb-6">Studio Fotografer &amp; Super Admin</h3>
-
-      <div class="border border-hairline p-6 mb-6 bg-canvas">
-        <h4 class="text-xs uppercase tracking-[0.2em] font-medium mb-4">Buat Album Baru di Kolom FG</h4>
-        <form onsubmit="window.handleCreateAlbum(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1">Judul Event / Spot</label>
-            <input type="text" id="newAlbumTitle" required placeholder="Mis: Sunmori Ciwidey" class="w-full bg-white border border-hairline px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1">Kategori</label>
-            <select id="newAlbumCategory" class="w-full bg-white border border-hairline px-3 py-2 text-sm">
-              <option value="Sunmori / Motor">Sunmori / Motor</option>
-              <option value="Roadbike / Sepeda">Roadbike / Sepeda</option>
-              <option value="Running / Marathon">Running / Marathon</option>
-              <option value="Trackday / Sirkuit">Trackday / Sirkuit</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1">Folder Sesi Jam (Pisahkan Koma)</label>
-            <input type="text" id="newAlbumSessions" required value="06:00 - 07:00 WIB, 07:00 - 08:00 WIB, 08:00 - 09:00 WIB" class="w-full bg-white border border-hairline px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1">Harga Tebus HD (Min. Rp 20.000)</label>
-            <input type="number" id="newAlbumPrice" min="20000" step="5000" value="20000" required class="w-full bg-white border border-hairline px-3 py-2 text-sm" />
-          </div>
-          <div class="sm:col-span-2">
-            <button type="submit" class="bg-ink text-white px-6 py-2.5 text-xs uppercase tracking-[0.2em] hover:bg-neutral-800 transition cursor-pointer">
-              Publikasikan ke Kolom Album FG
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <div id="superAdminSection" style="display:none;" class="border border-ink p-6 bg-white">
-        <div class="flex items-center justify-between mb-3">
-          <h4 class="text-xs uppercase tracking-[0.22em] font-semibold">Super Admin Control — Cakra Hikari</h4>
-          <span class="text-[10px] uppercase tracking-widest px-2 py-0.5 bg-ink text-white">cakraproject.cp23@gmail.com</span>
-        </div>
-        <p class="text-xs text-muted mb-4">Monitoring log transaksi tebus HD minimal Rp 20.000 di seluruh galeri PictRide.</p>
-        <div id="adminTransactionsList" class="space-y-2 text-xs"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCRIPT 1: LOGIKA UI MURNI (TANPA BERGANTUNG CDN EKSTERNAL) -->
-  <script>
-    window._authMode = "login";
-    window._currentUser = null;
-    window._activeAlbum = null;
-    window._activeSession = "Semua Sesi";
-    window._selectedPhoto = null;
-
-    window._directory = [
-      {
-        fgId: "fg-cakra-hikari",
-        fgName: "Cakra Hikari Studio",
-        fgCity: "Bandung, Jawa Barat",
-        fgBio: "Spesialis liputan Sunmori Lembang, Ciwidey, dan Trackday Sentul.",
-        whatsapp: "6281234567890",
-        albums: [
-          {
-            id: "alb-lembang-01",
-            title: "Sunmori Lembang — Panorama Spot",
-            category: "Sunmori / Motor",
-            date: "Minggu, 27 Des 2026",
-            minPrice: 20000,
-            coverUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=80",
-            sessions: ["06:00 - 07:00 WIB", "07:00 - 08:00 WIB", "08:00 - 09:00 WIB"],
-            photos: [
-              { id: "ph-101", code: "CKR_0412.JPG", session: "06:00 - 07:00 WIB", previewUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80" },
-              { id: "ph-102", code: "CKR_0489.JPG", session: "07:00 - 08:00 WIB", previewUrl: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=800&q=80" },
-              { id: "ph-103", code: "CKR_0514.JPG", session: "08:00 - 09:00 WIB", previewUrl: "https://images.unsplash.com/photo-1609630875171-b1321377ee65?auto=format&fit=crop&w=800&q=80" }
-            ]
-          }
-        ]
-      },
-      {
-        fgId: "fg-raka-lens",
-        fgName: "Raka Peloton Lens",
-        fgCity: "Jakarta Selatan",
-        fgBio: "Dokumentasi Roadbike Sudirman Loop & Running Event.",
-        whatsapp: "6281298765432",
-        albums: [
-          {
-            id: "alb-sudirman-01",
-            title: "Sudirman Morning Loop — Dukuh Atas",
-            category: "Roadbike / Sepeda",
-            date: "Sabtu, 26 Des 2026",
-            minPrice: 20000,
-            coverUrl: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=900&q=80",
-            sessions: ["05:30 - 06:30 WIB", "06:30 - 07:30 WIB"],
-            photos: [
-              { id: "ph-201", code: "RKA_1102.JPG", session: "05:30 - 06:30 WIB", previewUrl: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80" },
-              { id: "ph-202", code: "RKA_1188.JPG", session: "06:30 - 07:30 WIB", previewUrl: "https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=800&q=80" }
-            ]
-          }
-        ]
-      }
-    ];
-
-    function formatRp(num) {
-      return "Rp " + Number(num || 20000).toLocaleString("id-ID");
-    }
-
-    window.renderFgList = function() {
-      var container = document.getElementById("fgDirectoryContainer");
-      if (!container) return;
-      var keyword = (document.getElementById("globalSearchInput").value || "").toLowerCase();
-      var category = document.getElementById("categoryFilter").value || "all";
-      container.innerHTML = "";
-
-      window._directory.forEach(function(fg) {
-        var filteredAlbums = (fg.albums || []).filter(function(alb) {
-          var matchCat = category === "all" || alb.category === category;
-          var matchKey = !keyword || fg.fgName.toLowerCase().indexOf(keyword) !== -1 || alb.title.toLowerCase().indexOf(keyword) !== -1;
-          return matchCat && matchKey;
-        });
-
-        if (filteredAlbums.length === 0) return;
-
-        var cardsHtml = filteredAlbums.map(function(alb) {
-          return '<article onclick="window.openAlbumGallery('' + fg.fgId + '', '' + alb.id + '', true)" class="group cursor-pointer border border-hairline bg-canvas hover:border-ink transition flex flex-col justify-between">' +
-            '<div>' +
-              '<div class="aspect-[4/3] overflow-hidden bg-neutral-100 relative">' +
-                '<img src="' + alb.coverUrl + '" alt="' + alb.title + '" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />' +
-                '<span class="absolute top-3 left-3 bg-white/95 px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] text-ink">' + alb.category + '</span>' +
-              '</div>' +
-              '<div class="p-4">' +
-                '<p class="text-[10px] uppercase tracking-[0.18em] text-muted mb-1">' + (alb.date || "Terbaru") + '</p>' +
-                '<h4 class="font-serif text-xl font-medium group-hover:underline">' + alb.title + '</h4>' +
-                '<p class="text-xs text-muted mt-2">' + (alb.sessions || []).length + ' Folder Sesi Jam &bull; Min. ' + formatRp(alb.minPrice || 20000) + '</p>' +
-              '</div>' +
-            '</div>' +
-            '<div class="px-4 py-3 border-t border-hairline flex items-center justify-between text-[10px] uppercase tracking-[0.2em]">' +
-              '<span>Buka Galeri</span><span>&rarr;</span>' +
-            '</div>' +
-          '</article>';
-        }).join("");
-
-        var block = document.createElement("div");
-        block.className = "bg-white border border-hairline p-6 sm:p-8";
-        block.innerHTML =
-          '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-hairline">' +
-            '<div>' +
-              '<div class="flex items-center gap-2.5">' +
-                '<h3 class="font-serif text-2xl sm:text-3xl font-normal">' + fg.fgName + '</h3>' +
-                '<span class="text-[10px] uppercase tracking-[0.2em] px-2 py-0.5 border border-ink text-ink">FG</span>' +
-              '</div>' +
-              '<p class="text-xs text-muted mt-1">' + fg.fgCity + ' &mdash; ' + fg.fgBio + '</p>' +
-            '</div>' +
-            '<div class="text-xs uppercase tracking-[0.18em] text-muted">' + filteredAlbums.length + ' Album Tersedia</div>' +
-          '</div>' +
-          '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">' + cardsHtml + '</div>';
-
-        container.appendChild(block);
-      });
-    };
-
-    window.openAlbumGallery = function(fgId, albumId, shouldScroll) {
-      var fg = window._directory.find(function(item) { return item.fgId === fgId; });
-      if (!fg) return;
-      var album = (fg.albums || []).find(function(item) { return item.id === albumId; });
-      if (!album) return;
-
-      window._activeAlbum = Object.assign({}, album, { fgName: fg.fgName, fgWhatsapp: fg.whatsapp });
-      window._activeSession = "Semua Sesi";
-
-      document.getElementById("activeAlbumTitle").textContent = album.title;
-      document.getElementById("activeAlbumMeta").textContent = "Oleh " + fg.fgName + " • " + (album.date || "Sesi Liputan") + " • Minimal Tebus HD " + formatRp(album.minPrice || 20000) + "/foto";
-
-      window.renderSessionTabs();
-      window.renderPhotoCards();
-
-      if (shouldScroll) {
-        var el = document.getElementById("client-galleries");
-        if (el) el.scrollIntoView({ behavior: "smooth" });
-      }
-    };
-
-    window.switchSessionTab = function(sess) {
-      window._activeSession = sess;
-      window.renderSessionTabs();
-      window.renderPhotoCards();
-    };
-
-    window.renderSessionTabs = function() {
-      var bar = document.getElementById("sessionFoldersBar");
-      var alb = window._activeAlbum;
-      if (!bar || !alb) return;
-      var sessions = ["Semua Sesi"].concat(alb.sessions || []);
-      bar.innerHTML = sessions.map(function(sess) {
-        var activeClass = window._activeSession === sess ? "active" : "";
-        return '<button type="button" onclick="window.switchSessionTab('' + sess + '')" class="session-tab ' + activeClass + '">' + sess + '</button>';
-      }).join("");
-    };
-
-    window.renderPhotoCards = function() {
-      var grid = document.getElementById("photoGridContainer");
-      var alb = window._activeAlbum;
-      if (!grid || !alb) return;
-
-      var photos = (alb.photos || []).filter(function(ph) {
-        return window._activeSession === "Semua Sesi" || ph.session === window._activeSession;
-      });
-
-      grid.innerHTML = photos.map(function(ph) {
-        return '<div class="gallery-card flex flex-col justify-between">' +
-          '<div class="relative aspect-[4/3] overflow-hidden bg-neutral-100">' +
-            '<img src="' + ph.previewUrl + '" alt="' + ph.code + '" class="w-full h-full object-cover" />' +
-            '<div class="watermark-overlay"><span class="watermark-badge">PICTRIDE PREVIEW</span></div>' +
-            '<span class="absolute bottom-3 left-3 bg-black/75 text-white text-[10px] tracking-[0.18em] uppercase px-2.5 py-1">' + ph.session + '</span>' +
-          '</div>' +
-          '<div class="p-5 flex items-center justify-between gap-3">' +
-            '<div>' +
-              '<p class="text-xs font-medium tracking-wider uppercase">' + ph.code + '</p>' +
-              '<p class="text-[11px] text-muted mt-0.5">HD Tanpa Watermark &bull; ' + formatRp(alb.minPrice || 20000) + '</p>' +
-            '</div>' +
-            '<button type="button" onclick="window.openRedeemBox('' + ph.id + '')" class="px-4 py-2.5 bg-ink text-white text-[11px] uppercase tracking-[0.18em] hover:bg-neutral-800 transition shrink-0 cursor-pointer">Tebus HD</button>' +
-          '</div>' +
-        '</div>';
-      }).join("");
-    };
-
-    window.openRedeemBox = function(photoId) {
-      var alb = window._activeAlbum;
-      if (!alb) return;
-      var photo = (alb.photos || []).find(function(p) { return p.id === photoId; });
-      if (!photo) return;
-
-      window._selectedPhoto = photo;
-      var minPrice = Math.max(20000, Number(alb.minPrice || 20000));
-
-      document.getElementById("redeemPreviewImg").src = photo.previewUrl;
-      document.getElementById("redeemPhotoCode").textContent = photo.code;
-      document.getElementById("redeemFgName").textContent = "FG: " + alb.fgName;
-      document.getElementById("redeemSessionLabel").textContent = "Sesi: " + photo.session;
-
-      var amt = document.getElementById("redeemAmountInput");
-      amt.min = minPrice;
-      amt.value = minPrice;
-      document.getElementById("redeemModal").style.display = "flex";
-    };
-
-    window.handleRedeemSubmit = function(event) {
-      event.preventDefault();
-      var alb = window._activeAlbum;
-      var photo = window._selectedPhoto;
-      if (!alb || !photo) return;
-
-      var amount = Number(document.getElementById("redeemAmountInput").value);
-      var contact = document.getElementById("redeemContactInput").value.trim();
-
-      if (amount < 20000) {
-        alert("Nominal tebus foto HD minimal Rp 20.000.");
-        return;
-      }
-
-      if (window.fbDb) {
-        window.fbDb.collection("redemptions").add({
-          albumId: alb.id,
-          albumTitle: alb.title,
-          fgName: alb.fgName,
-          photoCode: photo.code,
-          session: photo.session,
-          amount: amount,
-          buyerEmail: window._currentUser ? window._currentUser.email : "guest@pictride.id",
-          buyerContact: contact,
-          status: "pending_verification",
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        }).catch(function() {});
-      }
-
-      var waNumber = alb.fgWhatsapp || "6281234567890";
-      var waText = encodeURIComponent(
-        "Halo " + alb.fgName + ", saya ingin Tebus HD foto di PictRide:
-" +
-        "• Album: " + alb.title + "
-" +
-        "• Sesi: " + photo.session + "
-" +
-        "• Kode Foto: " + photo.code + "
-" +
-        "• Nominal: " + formatRp(amount) + "
-" +
-        "• Kontak/Pengirim: " + contact
-      );
-
-      document.getElementById("redeemModal").style.display = "none";
-      window.open("https://wa.me/" + waNumber + "?text=" + waText, "_blank");
-    };
-
-    window.handleCreateAlbum = function(event) {
-      event.preventDefault();
-      var user = window._currentUser;
-      if (!user) return;
-
-      var title = document.getElementById("newAlbumTitle").value.trim();
-      var category = document.getElementById("newAlbumCategory").value;
-      var sessionsRaw = document.getElementById("newAlbumSessions").value;
-      var minPrice = Math.max(20000, Number(document.getElementById("newAlbumPrice").value));
-      var sessions = sessionsRaw.split(",").map(function(s) { return s.trim(); }).filter(Boolean);
-
-      var newAlbumObj = {
-        id: "alb-" + Date.now(),
-        fgId: user.uid,
-        fgEmail: user.email,
-        fgName: user.displayName || user.email.split("@")[0],
-        fgCity: "Indonesia",
-        fgBio: "Fotografer Aktif PictRide",
-        title: title,
-        category: category,
-        date: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }),
-        minPrice: minPrice,
-        coverUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=80",
-        sessions: sessions.length > 0 ? sessions : ["07:00 - 08:00 WIB"],
-        photos: [
-          {
-            id: "ph-" + Date.now(),
-            code: "NEW_0001.JPG",
-            session: sessions[0] || "07:00 - 08:00 WIB",
-            previewUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80"
-          }
-        ]
-      };
-
-      if (window.fbDb) {
-        window.fbDb.collection("albums").add(Object.assign({}, newAlbumObj, {
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        })).catch(function() {});
-      }
-
-      var fgEntry = window._directory.find(function(f) { return f.fgId === user.uid; });
-      if (!fgEntry) {
-        fgEntry = {
-          fgId: user.uid,
-          fgName: newAlbumObj.fgName,
-          fgCity: "Indonesia",
-          fgBio: "Fotografer Aktif PictRide",
-          whatsapp: "6281234567890",
-          albums: []
-        };
-        window._directory.unshift(fgEntry);
-      }
-      fgEntry.albums.unshift(newAlbumObj);
-
-      window.renderFgList();
-      window.openAlbumGallery(fgEntry.fgId, newAlbumObj.id, true);
-      document.getElementById("dashboardModal").style.display = "none";
-      event.target.reset();
-    };
-
-    // Render instan begitu HTML dibaca
-    window.renderFgList();
-    window.openAlbumGallery("fg-cakra-hikari", "alb-lembang-01", false);
-  </script>
-
-  <!-- SCRIPT 2: FIREBASE SDK (DITEMPATKAN DI AKHIR AGAR TIDAK MEMBLOKIR UI) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script>
-    var SUPER_ADMIN_EMAIL = "cakraproject.cp23@gmail.com";
-    var firebaseConfig = {
-      apiKey: "AIzaSyDtdUDua1Seawf8I60l-yDoSzukScTUw-c",
-      authDomain: "pictride.firebaseapp.com",
-      projectId: "pictride",
-      storageBucket: "pictride.appspot.com",
-      messagingSenderId: "842109536710",
-      appId: "1:842109536710:web:pictrideid2026"
-    };
-
-    try {
-      if (typeof firebase !== "undefined") {
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        window.fbAuth = firebase.auth();
-        window.fbDb = firebase.firestore();
-      }
-    } catch (e) {
-      console.error("Firebase init:", e);
-    }
-
-    window.handleGoogleLogin = function() {
-      if (!window.fbAuth) {
-        alert("Koneksi ke Firebase Auth terblokir jaringan/ekstensi browser.");
-        return;
-      }
-      var provider = new firebase.auth.GoogleAuthProvider();
-      window.fbAuth.signInWithPopup(provider)
-        .then(function() {
-          document.getElementById("authModal").style.display = "none";
-        })
-        .catch(function(err) {
-          alert("Login Google gagal: " + err.message + "
-
-Pastikan domain website ini sudah terdaftar di Firebase Console > Authentication > Settings > Authorized Domains.");
-        });
-    };
-
-    window.handleEmailSubmit = function(event) {
-      event.preventDefault();
-      if (!window.fbAuth) {
-        alert("Koneksi ke Firebase Auth terblokir.");
-        return;
-      }
-      var email = document.getElementById("authEmail").value.trim();
-      var password = document.getElementById("authPassword").value;
-      var name = document.getElementById("authName").value.trim();
-      var role = document.getElementById("authRole").value;
-
-      if (window._authMode === "register") {
-        window.fbAuth.createUserWithEmailAndPassword(email, password)
-          .then(function(cred) {
-            if (name && cred.user) cred.user.updateProfile({ displayName: name });
-            var isSuperAdmin = email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
-            if (window.fbDb && cred.user) {
-              window.fbDb.collection("users").doc(cred.user.uid).set({
-                uid: cred.user.uid,
-                name: name || email.split("@")[0],
-                email: email,
-                role: isSuperAdmin ? "superadmin" : role,
-                verifiedFg: isSuperAdmin,
-                createdAt: firebase.firestore.FieldValue.serverTimestamp()
-              });
-            }
-            document.getElementById("authModal").style.display = "none";
-          })
-          .catch(function(err) {
-            alert("Daftar gagal: " + err.message);
-          });
-      } else {
-        window.fbAuth.signInWithEmailAndPassword(email, password)
-          .then(function() {
-            document.getElementById("authModal").style.display = "none";
-          })
-          .catch(function(err) {
-            alert("Masuk gagal: " + err.message);
-          });
-      }
-    };
-
-    window.loadAdminLogs = function() {
-      var user = window._currentUser;
-      if (!user) return;
-      var isSuperAdmin = user.email && user.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
-      document.getElementById("superAdminSection").style.display = isSuperAdmin ? "block" : "none";
-
-      if (isSuperAdmin && window.fbDb) {
-        var listEl = document.getElementById("adminTransactionsList");
-        listEl.innerHTML = "<p class='text-muted'>Memuat log transaksi...</p>";
-        window.fbDb.collection("redemptions").orderBy("createdAt", "desc").get()
-          .then(function(snap) {
-            if (snap.empty) {
-              listEl.innerHTML = "<p class='text-muted'>Belum ada transaksi tebus HD tercatat.</p>";
-              return;
-            }
-            listEl.innerHTML = "";
-            snap.forEach(function(docSnap) {
-              var tx = docSnap.data();
-              var row = document.createElement("div");
-              row.className = "flex flex-wrap items-center justify-between gap-2 border border-hairline p-3 bg-canvas";
-              row.innerHTML = '<div><span class="font-medium">' + tx.photoCode + '</span> (' + tx.albumTitle + ') &mdash; <span class="text-muted">' + tx.buyerContact + '</span></div><div class="font-medium">Rp ' + Number(tx.amount).toLocaleString("id-ID") + '</div>';
-              listEl.appendChild(row);
-            });
-          })
-          .catch(function(err) {
-            listEl.innerHTML = "<p class='text-red-600'>Gagal memuat log: " + err.message + "</p>";
-          });
-      }
-    };
-
-    if (window.fbAuth) {
-      window.fbAuth.onAuthStateChanged(function(user) {
-        window._currentUser = user;
-        var loggedOutEl = document.getElementById("authLoggedOut");
-        var loggedInEl = document.getElementById("authLoggedIn");
-        var roleBadgeEl = document.getElementById("userRoleBadge");
-        var emailEl = document.getElementById("userDisplayEmail");
-
-        if (user) {
-          loggedOutEl.style.display = "none";
-          loggedInEl.style.display = "flex";
-          emailEl.textContent = user.email;
-          var isSuperAdmin = user.email && user.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
-          if (isSuperAdmin) {
-            roleBadgeEl.textContent = "Super Admin";
-            roleBadgeEl.className = "text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 bg-ink text-white";
-          } else {
-            roleBadgeEl.textContent = "Member";
-          }
-        } else {
-          loggedOutEl.style.display = "flex";
-          loggedInEl.style.display = "none";
-        }
-      });
-    }
-  </script>
-</body>
-</html>
+  <!-- MODAL DAFTAR FG / KLIEN -->
