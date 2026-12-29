@@ -1,38 +1,55 @@
-// PictRide Main Application Logic
-// Dikembangkan oleh Cakra Hikari | pict-ride.vercel.app
+// PictRide Unified Application Logic (Self-Contained & Resilient)
+// Dikembangkan oleh Cakra Hikari | Project ID: pictride | Super Admin: cakraproject.cp23@gmail.com
 
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  auth,
-  db,
-  googleProvider,
-  SUPER_ADMIN_EMAIL,
+  getAuth,
+  GoogleAuthProvider,
   signInWithPopup,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   signOut,
-  updateProfile,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore,
   collection,
   doc,
   setDoc,
   getDoc,
   getDocs,
   addDoc,
-  updateDoc,
   query,
   orderBy,
   serverTimestamp
-} from "./firebase-config.js";
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// State Global Aplikasi
-let currentUser = null;
-let currentUserProfile = null;
-let authMode = "login"; // 'login' | 'register'
-let activeAlbum = null;
-let activeSession = null;
-let selectedRedeemPhoto = null;
+const SUPER_ADMIN_EMAIL = "cakraproject.cp23@gmail.com";
 
-// Data Kurasi Awal (Fallback jika Firestore kosong agar tampilan langsung hidup)
+const firebaseConfig = {
+  apiKey: "AIzaSyDtdUDua1Seawf8I60l-yDoSzukScTUw-c",
+  authDomain: "pictride.firebaseapp.com",
+  projectId: "pictride",
+  storageBucket: "pictride.appspot.com",
+  messagingSenderId: "842109536710",
+  appId: "1:842109536710:web:pictrideid2026"
+};
+
+let auth = null;
+let db = null;
+let googleProvider = null;
+
+try {
+  const firebaseApp = initializeApp(firebaseConfig);
+  auth = getAuth(firebaseApp);
+  db = getFirestore(firebaseApp);
+  googleProvider = new GoogleAuthProvider();
+} catch (err) {
+  console.error("Firebase init warning:", err);
+}
+
+// Data Kurasi Bawaan
 const SAMPLE_DATA = [
   {
     fgId: "fg-cakra-hikari",
@@ -54,22 +71,19 @@ const SAMPLE_DATA = [
             id: "ph-101",
             code: "CKR_0412.JPG",
             session: "06:00 - 07:00 WIB",
-            previewUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80",
-            hdUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=2000&q=95"
+            previewUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80"
           },
           {
             id: "ph-102",
             code: "CKR_0489.JPG",
             session: "07:00 - 08:00 WIB",
-            previewUrl: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=800&q=80",
-            hdUrl: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=2000&q=95"
+            previewUrl: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=800&q=80"
           },
           {
             id: "ph-103",
             code: "CKR_0514.JPG",
             session: "08:00 - 09:00 WIB",
-            previewUrl: "https://images.unsplash.com/photo-1609630875171-b1321377ee65?auto=format&fit=crop&w=800&q=80",
-            hdUrl: "https://images.unsplash.com/photo-1609630875171-b1321377ee65?auto=format&fit=crop&w=2000&q=95"
+            previewUrl: "https://images.unsplash.com/photo-1609630875171-b1321377ee65?auto=format&fit=crop&w=800&q=80"
           }
         ]
       }
@@ -95,15 +109,13 @@ const SAMPLE_DATA = [
             id: "ph-201",
             code: "RKA_1102.JPG",
             session: "05:30 - 06:30 WIB",
-            previewUrl: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80",
-            hdUrl: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=2000&q=95"
+            previewUrl: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80"
           },
           {
             id: "ph-202",
             code: "RKA_1188.JPG",
             session: "06:30 - 07:30 WIB",
-            previewUrl: "https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=800&q=80",
-            hdUrl: "https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=2000&q=95"
+            previewUrl: "https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=800&q=80"
           }
         ]
       }
@@ -111,181 +123,44 @@ const SAMPLE_DATA = [
   }
 ];
 
-let directoryState = [...SAMPLE_DATA];
+let directoryState = JSON.parse(JSON.stringify(SAMPLE_DATA));
+let currentUser = null;
+let currentUserProfile = null;
+let authMode = "login";
+let activeAlbum = null;
+let activeSession = "Semua Sesi";
+let selectedRedeemPhoto = null;
 
-// Format Rupiah
 function formatRupiah(amount) {
   return "Rp " + Number(amount || 20000).toLocaleString("id-ID");
 }
 
-// ==========================================
-// 1. AUTENTIKASI FIREBASE (GOOGLE & EMAIL)
-// ==========================================
-onAuthStateChanged(auth, async (user) => {
-  currentUser = user;
-  const loggedOutEl = document.getElementById("authLoggedOut");
-  const loggedInEl = document.getElementById("authLoggedIn");
-  const roleBadgeEl = document.getElementById("userRoleBadge");
-  const emailEl = document.getElementById("userDisplayEmail");
-
-  if (user) {
-    loggedOutEl.classList.add("hidden");
-    loggedInEl.classList.remove("hidden");
-    loggedInEl.classList.add("flex");
-    emailEl.textContent = user.email;
-
-    const isSuperAdmin = user.email?.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
-    const userRef = doc(db, "users", user.uid);
-    const snap = await getDoc(userRef);
-
-    if (snap.exists()) {
-      currentUserProfile = snap.data();
-    } else {
-      currentUserProfile = {
-        uid: user.uid,
-        name: user.displayName || user.email.split("@")[0],
-        email: user.email,
-        role: isSuperAdmin ? "superadmin" : "client",
-        verifiedFg: isSuperAdmin,
-        createdAt: serverTimestamp()
-      };
-      await setDoc(userRef, currentUserProfile);
-    }
-
-    if (isSuperAdmin) {
-      currentUserProfile.role = "superadmin";
-      roleBadgeEl.textContent = "Super Admin";
-      roleBadgeEl.className = "text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 bg-ink text-white";
-    } else if (currentUserProfile.role === "fg") {
-      roleBadgeEl.textContent = currentUserProfile.verifiedFg ? "FG Verified" : "FG Pending";
-    } else {
-      roleBadgeEl.textContent = "Klien / Rider";
-    }
+function toggleModal(modalId, show) {
+  const el = document.getElementById(modalId);
+  if (!el) return;
+  if (show) {
+    el.classList.remove("hidden");
+    el.classList.add("flex");
   } else {
-    currentUserProfile = null;
-    loggedOutEl.classList.remove("hidden");
-    loggedInEl.classList.add("hidden");
-    loggedInEl.classList.remove("flex");
-  }
-});
-
-window.openAuthModal = function (mode = "login") {
-  authMode = mode;
-  updateAuthModalUI();
-  const modal = document.getElementById("authModal");
-  modal.classList.remove("hidden");
-  modal.classList.add("flex");
-};
-
-window.closeAuthModal = function () {
-  const modal = document.getElementById("authModal");
-  modal.classList.add("hidden");
-  modal.classList.remove("flex");
-};
-
-window.toggleAuthMode = function () {
-  authMode = authMode === "login" ? "register" : "login";
-  updateAuthModalUI();
-};
-
-function updateAuthModalUI() {
-  const isReg = authMode === "register";
-  document.getElementById("authModalTitle").textContent = isReg ? "Daftar Akun PictRide" : "Masuk ke PictRide";
-  document.getElementById("registerNameGroup").classList.toggle("hidden", !isReg);
-  document.getElementById("registerRoleGroup").classList.toggle("hidden", !isReg);
-  document.getElementById("authSubmitBtn").textContent = isReg ? "Buat Akun Sekarang" : "Masuk dengan Email";
-  document.getElementById("authSwitchText").textContent = isReg ? "Sudah memiliki akun?" : "Belum punya akun?";
-  document.getElementById("authSwitchBtn").textContent = isReg ? "Masuk di sini" : "Daftar sekarang";
-}
-
-window.handleGoogleLogin = async function () {
-  try {
-    await signInWithPopup(auth, googleProvider);
-    closeAuthModal();
-  } catch (err) {
-    alert("Gagal masuk dengan Google: " + err.message);
-  }
-};
-
-window.handleEmailAuth = async function (event) {
-  event.preventDefault();
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
-  const name = document.getElementById("authName").value.trim();
-  const role = document.getElementById("authRole").value;
-
-  try {
-    if (authMode === "register") {
-      const cred = await createUserWithEmailAndPassword(auth, email, password);
-      if (name) {
-        await updateProfile(cred.user, { displayName: name });
-      }
-      const isSuperAdmin = email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
-      await setDoc(doc(db, "users", cred.user.uid), {
-        uid: cred.user.uid,
-        name: name || email.split("@")[0],
-        email,
-        role: isSuperAdmin ? "superadmin" : role,
-        verifiedFg: isSuperAdmin,
-        createdAt: serverTimestamp()
-      });
-    } else {
-      await signInWithEmailAndPassword(auth, email, password);
-    }
-    closeAuthModal();
-  } catch (err) {
-    alert("Autentikasi gagal: " + err.message);
-  }
-};
-
-window.handleLogout = async function () {
-  await signOut(auth);
-};
-
-// ==========================================
-// 2. RENDER DAFTAR FG & KOLOM ALBUM PER FG
-// ==========================================
-async function loadFirestoreAlbums() {
-  try {
-    const q = query(collection(db, "albums"), orderBy("createdAt", "desc"));
-    const snapshot = await getDocs(q);
-    if (!snapshot.empty) {
-      const grouped = {};
-      snapshot.forEach((docSnap) => {
-        const data = { id: docSnap.id, ...docSnap.data() };
-        const key = data.fgId || data.fgEmail || "fg-default";
-        if (!grouped[key]) {
-          grouped[key] = {
-            fgId: key,
-            fgName: data.fgName || "Fotografer PictRide",
-            fgCity: data.fgCity || "Indonesia",
-            fgBio: data.fgBio || "Fotografer Terverifikasi PictRide",
-            whatsapp: data.whatsapp || "6281234567890",
-            albums: []
-          };
-        }
-        grouped[key].albums.push(data);
-      });
-      directoryState = [...Object.values(grouped), ...SAMPLE_DATA];
-    }
-  } catch (err) {
-    console.warn("Memuat katalog lokal awal:", err.message);
-  }
-  renderFgDirectory();
-  if (directoryState.length > 0 && directoryState[0].albums.length > 0) {
-    selectAlbum(directoryState[0].fgId, directoryState[0].albums[0].id);
+    el.classList.add("hidden");
+    el.classList.remove("flex");
   }
 }
 
+// ==========================================
+// 1. RENDER DAFTAR FG & KOLOM ALBUM PER FG
+// ==========================================
 function renderFgDirectory() {
   const container = document.getElementById("fgDirectoryContainer");
+  if (!container) return;
+
   const keyword = (document.getElementById("globalSearchInput")?.value || "").toLowerCase();
   const category = document.getElementById("categoryFilter")?.value || "all";
 
   container.innerHTML = "";
 
   directoryState.forEach((fg) => {
-    const filteredAlbums = fg.albums.filter((alb) => {
+    const filteredAlbums = (fg.albums || []).filter((alb) => {
       const matchCat = category === "all" || alb.category === category;
       const matchKey =
         !keyword ||
@@ -304,7 +179,9 @@ function renderFgDirectory() {
       .map(
         (alb) => `
         <article
-          onclick="selectAlbum('${fg.fgId}', '${alb.id}')"
+          data-action="select-album"
+          data-fg-id="${fg.fgId}"
+          data-album-id="${alb.id}"
           class="group cursor-pointer border border-hairline bg-canvas hover:border-ink transition flex flex-col justify-between"
         >
           <div>
@@ -354,33 +231,35 @@ function renderFgDirectory() {
 }
 
 // ==========================================
-// 3. CLIENT GALLERY & FOLDER SESI JAM
+// 2. CLIENT GALLERY & FOLDER SESI JAM
 // ==========================================
-window.selectAlbum = function (fgId, albumId) {
+function selectAlbum(fgId, albumId, shouldScroll = true) {
   const fg = directoryState.find((item) => item.fgId === fgId);
   if (!fg) return;
-  const album = fg.albums.find((item) => item.id === albumId);
+  const album = (fg.albums || []).find((item) => item.id === albumId);
   if (!album) return;
 
   activeAlbum = { ...album, fgName: fg.fgName, fgWhatsapp: fg.whatsapp };
-  activeSession = album.sessions && album.sessions.length > 0 ? album.sessions[0] : "Semua Sesi";
+  activeSession = "Semua Sesi";
 
-  document.getElementById("activeAlbumTitle").textContent = album.title;
-  document.getElementById("activeAlbumMeta").textContent =
-    `Oleh ${fg.fgName} • ${album.date || "Sesi Liputan"} • Minimal Tebus HD ${formatRupiah(album.minPrice || 20000)}/foto`;
+  const titleEl = document.getElementById("activeAlbumTitle");
+  const metaEl = document.getElementById("activeAlbumMeta");
+  if (titleEl) titleEl.textContent = album.title;
+  if (metaEl) {
+    metaEl.textContent = `Oleh ${fg.fgName} • ${album.date || "Sesi Liputan"} • Minimal Tebus HD ${formatRupiah(album.minPrice || 20000)}/foto`;
+  }
 
   renderSessionFolders();
   renderPhotoGrid();
 
-  const target = document.getElementById("client-galleries");
-  if (target && window.scrollY > 200) {
-    target.scrollIntoView({ behavior: "smooth" });
+  if (shouldScroll) {
+    document.getElementById("client-galleries")?.scrollIntoView({ behavior: "smooth" });
   }
-};
+}
 
 function renderSessionFolders() {
   const bar = document.getElementById("sessionFoldersBar");
-  if (!activeAlbum) return;
+  if (!bar || !activeAlbum) return;
 
   const sessions = ["Semua Sesi", ...(activeAlbum.sessions || [])];
   bar.innerHTML = sessions
@@ -388,7 +267,8 @@ function renderSessionFolders() {
       (sess) => `
       <button
         type="button"
-        onclick="switchSessionFolder('${sess}')"
+        data-action="switch-session"
+        data-session="${sess}"
         class="session-tab ${activeSession === sess ? "active" : ""}"
       >
         ${sess}
@@ -398,15 +278,9 @@ function renderSessionFolders() {
     .join("");
 }
 
-window.switchSessionFolder = function (sessionName) {
-  activeSession = sessionName;
-  renderSessionFolders();
-  renderPhotoGrid();
-};
-
 function renderPhotoGrid() {
   const grid = document.getElementById("photoGridContainer");
-  if (!activeAlbum) return;
+  if (!grid || !activeAlbum) return;
 
   const photos = (activeAlbum.photos || []).filter(
     (ph) => activeSession === "Semua Sesi" || ph.session === activeSession
@@ -441,8 +315,9 @@ function renderPhotoGrid() {
           </div>
           <button
             type="button"
-            onclick="openRedeemModal('${ph.id}')"
-            class="px-4 py-2.5 bg-ink text-white text-[11px] uppercase tracking-[0.18em] hover:bg-neutral-800 transition shrink-0"
+            data-action="open-redeem"
+            data-photo-id="${ph.id}"
+            class="px-4 py-2.5 bg-ink text-white text-[11px] uppercase tracking-[0.18em] hover:bg-neutral-800 transition shrink-0 cursor-pointer"
           >
             Tebus HD
           </button>
@@ -454,9 +329,9 @@ function renderPhotoGrid() {
 }
 
 // ==========================================
-// 4. TEBUS FOTO HD (MINIMAL RP 20.000)
+// 3. MODAL TEBUS FOTO HD (MINIMAL RP 20.000)
 // ==========================================
-window.openRedeemModal = function (photoId) {
+function openRedeemModal(photoId) {
   if (!activeAlbum) return;
   const photo = (activeAlbum.photos || []).find((p) => p.id === photoId);
   if (!photo) return;
@@ -473,18 +348,10 @@ window.openRedeemModal = function (photoId) {
   amountInput.min = minPrice;
   amountInput.value = minPrice;
 
-  const modal = document.getElementById("redeemModal");
-  modal.classList.remove("hidden");
-  modal.classList.add("flex");
-};
+  toggleModal("redeemModal", true);
+}
 
-window.closeRedeemModal = function () {
-  const modal = document.getElementById("redeemModal");
-  modal.classList.add("hidden");
-  modal.classList.remove("flex");
-};
-
-window.submitRedeemRequest = async function (event) {
+async function handleRedeemSubmit(event) {
   event.preventDefault();
   if (!selectedRedeemPhoto || !activeAlbum) return;
 
@@ -497,64 +364,144 @@ window.submitRedeemRequest = async function (event) {
   }
 
   try {
-    await addDoc(collection(db, "redemptions"), {
-      albumId: activeAlbum.id,
-      albumTitle: activeAlbum.title,
-      fgName: activeAlbum.fgName,
-      photoCode: selectedRedeemPhoto.code,
-      session: selectedRedeemPhoto.session,
-      amount,
-      buyerEmail: currentUser ? currentUser.email : "guest@pictride.id",
-      buyerContact: contact,
-      status: "pending_verification",
-      createdAt: serverTimestamp()
-    });
-
-    const waNumber = activeAlbum.fgWhatsapp || "6281234567890";
-    const waText = encodeURIComponent(
-      `Halo ${activeAlbum.fgName}, saya ingin Tebus HD foto di PictRide:\n` +
-        `• Album: ${activeAlbum.title}\n` +
-        `• Sesi: ${selectedRedeemPhoto.session}\n` +
-        `• Kode Foto: ${selectedRedeemPhoto.code}\n` +
-        `• Nominal: ${formatRupiah(amount)}\n` +
-        `• Kontak/Pengirim: ${contact}`
-    );
-
-    closeRedeemModal();
-    window.open(`https://wa.me/${waNumber}?text=${waText}`, "_blank");
+    if (db) {
+      await addDoc(collection(db, "redemptions"), {
+        albumId: activeAlbum.id,
+        albumTitle: activeAlbum.title,
+        fgName: activeAlbum.fgName,
+        photoCode: selectedRedeemPhoto.code,
+        session: selectedRedeemPhoto.session,
+        amount,
+        buyerEmail: currentUser ? currentUser.email : "guest@pictride.id",
+        buyerContact: contact,
+        status: "pending_verification",
+        createdAt: serverTimestamp()
+      });
+    }
   } catch (err) {
-    alert("Gagal mencatat permintaan tebus HD: " + err.message);
+    console.warn("Log Firestore dilewati:", err.message);
   }
-};
+
+  const waNumber = activeAlbum.fgWhatsapp || "6281234567890";
+  const waText = encodeURIComponent(
+    `Halo ${activeAlbum.fgName}, saya ingin Tebus HD foto di PictRide:
+` +
+      `• Album: ${activeAlbum.title}
+` +
+      `• Sesi: ${selectedRedeemPhoto.session}
+` +
+      `• Kode Foto: ${selectedRedeemPhoto.code}
+` +
+      `• Nominal: ${formatRupiah(amount)}
+` +
+      `• Kontak/Pengirim: ${contact}`
+  );
+
+  toggleModal("redeemModal", false);
+  window.open(`https://wa.me/${waNumber}?text=${waText}`, "_blank");
+}
 
 // ==========================================
-// 5. STUDIO FG & SUPER ADMIN PANEL
+// 4. AUTENTIKASI & STUDIO DASHBOARD
 // ==========================================
-window.openDashboardModal = async function () {
+function openAuthModal(mode = "login") {
+  authMode = mode;
+  const isReg = authMode === "register";
+  document.getElementById("authModalTitle").textContent = isReg ? "Daftar Akun PictRide" : "Masuk ke PictRide";
+  document.getElementById("registerNameGroup").classList.toggle("hidden", !isReg);
+  document.getElementById("registerRoleGroup").classList.toggle("hidden", !isReg);
+  document.getElementById("authSubmitBtn").textContent = isReg ? "Buat Akun Sekarang" : "Masuk dengan Email";
+  document.getElementById("authSwitchText").textContent = isReg ? "Sudah memiliki akun?" : "Belum punya akun?";
+  document.getElementById("btnToggleAuthMode").textContent = isReg ? "Masuk di sini" : "Daftar sekarang";
+  toggleModal("authModal", true);
+}
+
+async function handleGoogleLogin() {
+  if (!auth || !googleProvider) {
+    alert("Layanan Firebase Auth belum siap. Periksa domain di Firebase Console.");
+    return;
+  }
+  try {
+    await signInWithPopup(auth, googleProvider);
+    toggleModal("authModal", false);
+  } catch (err) {
+    alert("Login Google gagal: " + err.message + "
+Pastikan domain pict-ride.vercel.app sudah terdaftar di Authorized Domains Firebase.");
+  }
+}
+
+async function handleEmailAuth(event) {
+  event.preventDefault();
+  if (!auth) return;
+
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const name = document.getElementById("authName").value.trim();
+  const role = document.getElementById("authRole").value;
+
+  try {
+    if (authMode === "register") {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      if (name) {
+        await updateProfile(cred.user, { displayName: name });
+      }
+      const isSuperAdmin = email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+      if (db) {
+        await setDoc(doc(db, "users", cred.user.uid), {
+          uid: cred.user.uid,
+          name: name || email.split("@")[0],
+          email,
+          role: isSuperAdmin ? "superadmin" : role,
+          verifiedFg: isSuperAdmin,
+          createdAt: serverTimestamp()
+        });
+      }
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+    toggleModal("authModal", false);
+  } catch (err) {
+    alert("Autentikasi gagal: " + err.message);
+  }
+}
+
+async function openDashboardModal() {
   if (!currentUser) {
     openAuthModal("login");
     return;
   }
-
   const isSuperAdmin = currentUser.email?.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
   document.getElementById("superAdminSection").classList.toggle("hidden", !isSuperAdmin);
+  toggleModal("dashboardModal", true);
 
-  if (isSuperAdmin) {
-    await loadAdminTransactions();
+  if (isSuperAdmin && db) {
+    const listEl = document.getElementById("adminTransactionsList");
+    listEl.innerHTML = "<p class='text-muted'>Memuat log transaksi...</p>";
+    try {
+      const q = query(collection(db, "redemptions"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        listEl.innerHTML = "<p class='text-muted'>Belum ada transaksi tebus HD tercatat.</p>";
+      } else {
+        listEl.innerHTML = "";
+        snap.forEach((docSnap) => {
+          const tx = docSnap.data();
+          const row = document.createElement("div");
+          row.className = "flex flex-wrap items-center justify-between gap-2 border border-hairline p-3 bg-canvas";
+          row.innerHTML = `
+            <div><span class="font-medium">${tx.photoCode}</span> (${tx.albumTitle}) &mdash; <span class="text-muted">${tx.buyerContact}</span></div>
+            <div class="font-medium">${formatRupiah(tx.amount)}</div>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+    } catch (err) {
+      listEl.innerHTML = `<p class='text-red-600'>Gagal memuat log: ${err.message}</p>`;
+    }
   }
+}
 
-  const modal = document.getElementById("dashboardModal");
-  modal.classList.remove("hidden");
-  modal.classList.add("flex");
-};
-
-window.closeDashboardModal = function () {
-  const modal = document.getElementById("dashboardModal");
-  modal.classList.add("hidden");
-  modal.classList.remove("flex");
-};
-
-window.handleCreateAlbum = async function (event) {
+async function handleCreateAlbum(event) {
   event.preventDefault();
   if (!currentUser) return;
 
@@ -562,80 +509,202 @@ window.handleCreateAlbum = async function (event) {
   const category = document.getElementById("newAlbumCategory").value;
   const sessionsRaw = document.getElementById("newAlbumSessions").value;
   const minPrice = Math.max(20000, Number(document.getElementById("newAlbumPrice").value));
+  const sessions = sessionsRaw.split(",").map((s) => s.trim()).filter(Boolean);
 
-  const sessions = sessionsRaw
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const newAlbumObj = {
+    id: "alb-" + Date.now(),
+    fgId: currentUser.uid,
+    fgEmail: currentUser.email,
+    fgName: currentUserProfile?.name || currentUser.displayName || currentUser.email.split("@")[0],
+    fgCity: "Indonesia",
+    fgBio: "Fotografer Aktif PictRide",
+    title,
+    category,
+    date: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }),
+    minPrice,
+    coverUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=80",
+    sessions: sessions.length > 0 ? sessions : ["07:00 - 08:00 WIB"],
+    photos: [
+      {
+        id: "ph-" + Date.now(),
+        code: "NEW_0001.JPG",
+        session: sessions[0] || "07:00 - 08:00 WIB",
+        previewUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80"
+      }
+    ]
+  };
 
   try {
-    await addDoc(collection(db, "albums"), {
+    if (db) {
+      await addDoc(collection(db, "albums"), {
+        ...newAlbumObj,
+        createdAt: serverTimestamp()
+      });
+    }
+  } catch (err) {
+    console.warn("Menambahkan ke tampilan lokal:", err.message);
+  }
+
+  let fgEntry = directoryState.find((f) => f.fgId === currentUser.uid);
+  if (!fgEntry) {
+    fgEntry = {
       fgId: currentUser.uid,
-      fgEmail: currentUser.email,
-      fgName: currentUserProfile?.name || currentUser.displayName || currentUser.email.split("@")[0],
+      fgName: newAlbumObj.fgName,
       fgCity: "Indonesia",
       fgBio: "Fotografer Aktif PictRide",
-      title,
-      category,
-      date: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }),
-      minPrice,
-      coverUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=80",
-      sessions: sessions.length > 0 ? sessions : ["07:00 - 08:00 WIB"],
-      photos: [
-        {
-          id: "ph-" + Date.now(),
-          code: "NEW_0001.JPG",
-          session: sessions[0] || "07:00 - 08:00 WIB",
-          previewUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80",
-          hdUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=2000&q=95"
-        }
-      ],
-      createdAt: serverTimestamp()
-    });
-
-    alert("Album berhasil dipublikasikan ke kolom FG!");
-    closeDashboardModal();
-    await loadFirestoreAlbums();
-  } catch (err) {
-    alert("Gagal membuat album: " + err.message);
+      whatsapp: "6281234567890",
+      albums: []
+    };
+    directoryState.unshift(fgEntry);
   }
-};
+  fgEntry.albums.unshift(newAlbumObj);
 
-async function loadAdminTransactions() {
-  const listEl = document.getElementById("adminTransactionsList");
-  listEl.innerHTML = "<p class='text-muted'>Memuat log tebus HD...</p>";
+  renderFgDirectory();
+  selectAlbum(fgEntry.fgId, newAlbumObj.id, true);
+  toggleModal("dashboardModal", false);
+  event.target.reset();
+}
+
+async function syncFirestoreAlbums() {
+  if (!db) return;
   try {
-    const q = query(collection(db, "redemptions"), orderBy("createdAt", "desc"));
-    const snap = await getDocs(q);
-    if (snap.empty) {
-      listEl.innerHTML = "<p class='text-muted'>Belum ada transaksi tebus HD tercatat.</p>";
-      return;
+    const q = query(collection(db, "albums"), orderBy("createdAt", "desc"));
+    const snapshot = await getDocs(q);
+    if (!snapshot.empty) {
+      const grouped = {};
+      snapshot.forEach((docSnap) => {
+        const data = { id: docSnap.id, ...docSnap.data() };
+        const key = data.fgId || data.fgEmail || "fg-default";
+        if (!grouped[key]) {
+          grouped[key] = {
+            fgId: key,
+            fgName: data.fgName || "Fotografer PictRide",
+            fgCity: data.fgCity || "Indonesia",
+            fgBio: data.fgBio || "Fotografer Terverifikasi PictRide",
+            whatsapp: data.whatsapp || "6281234567890",
+            albums: []
+          };
+        }
+        grouped[key].albums.push(data);
+      });
+      directoryState = [...Object.values(grouped), ...SAMPLE_DATA];
+      renderFgDirectory();
     }
-    listEl.innerHTML = "";
-    snap.forEach((docSnap) => {
-      const tx = docSnap.data();
-      const row = document.createElement("div");
-      row.className = "flex flex-wrap items-center justify-between gap-2 border border-hairline p-3 bg-canvas";
-      row.innerHTML = `
-        <div>
-          <span class="font-medium">${tx.photoCode}</span> (${tx.albumTitle}) &mdash;
-          <span class="text-muted">${tx.buyerContact}</span>
-        </div>
-        <div class="flex items-center gap-3">
-          <span class="font-medium">${formatRupiah(tx.amount)}</span>
-          <span class="px-2 py-0.5 text-[10px] uppercase tracking-wider border border-ink">${tx.status}</span>
-        </div>
-      `;
-      listEl.appendChild(row);
-    });
   } catch (err) {
-    listEl.innerHTML = `<p class='text-red-600'>Gagal memuat data admin: ${err.message}</p>`;
+    console.warn("Firestore offline/rules:", err.message);
   }
 }
 
-// Event Listeners Pencarian & Filter
-document.addEventListener("DOMContentLoaded", () => {
+// ==========================================
+// 5. EVENT DELEGATION & INISIALISASI LANGSUNG
+// ==========================================
+function initApp() {
+  // Render langsung tanpa menunggu jaringan Firebase
+  renderFgDirectory();
+  if (directoryState.length > 0 && directoryState[0].albums.length > 0) {
+    selectAlbum(directoryState[0].fgId, directoryState[0].albums[0].id, false);
+  }
+
+  // Global Click Delegation (Menjamin 100% tombol dinamis & statis merespons klik)
+  document.addEventListener("click", (e) => {
+    const target = e.target.closest("[data-action], button");
+    if (!target) return;
+
+    // Static Buttons
+    if (target.id === "btnShowLogin") return openAuthModal("login");
+    if (target.id === "btnShowRegister") return openAuthModal("register");
+    if (target.id === "btnCloseAuthModal") return toggleModal("authModal", false);
+    if (target.id === "btnToggleAuthMode") return openAuthModal(authMode === "login" ? "register" : "login");
+    if (target.id === "btnGoogleLogin") return handleGoogleLogin();
+    if (target.id === "btnLogout") return auth && signOut(auth);
+    if (target.id === "btnOpenDashboard") return openDashboardModal();
+    if (target.id === "btnCloseDashboardModal") return toggleModal("dashboardModal", false);
+    if (target.id === "btnCloseRedeemModal") return toggleModal("redeemModal", false);
+
+    // Dynamic Data-Action Elements
+    const action = target.dataset.action;
+    if (action === "select-album") {
+      selectAlbum(target.dataset.fgId, target.dataset.albumId, true);
+    } else if (action === "switch-session") {
+      activeSession = target.dataset.session;
+      renderSessionFolders();
+      renderPhotoGrid();
+    } else if (action === "open-redeem") {
+      openRedeemModal(target.dataset.photoId);
+    }
+  });
+
+  // Form Listeners
+  document.getElementById("emailAuthForm")?.addEventListener("submit", handleEmailAuth);
+  document.getElementById("redeemForm")?.addEventListener("submit", handleRedeemSubmit);
+  document.getElementById("createAlbumForm")?.addEventListener("submit", handleCreateAlbum);
+
+  // Filter Listeners
   document.getElementById("globalSearchInput")?.addEventListener("input", renderFgDirectory);
   document.getElementById("categoryFilter")?.addEventListener("change", renderFgDirectory);
-  loadFirestoreAlbums();
-});
+
+  // Firebase Auth State Listener
+  if (auth) {
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const loggedOutEl = document.getElementById("authLoggedOut");
+      const loggedInEl = document.getElementById("authLoggedIn");
+      const roleBadgeEl = document.getElementById("userRoleBadge");
+      const emailEl = document.getElementById("userDisplayEmail");
+
+      if (user) {
+        loggedOutEl?.classList.add("hidden");
+        loggedInEl?.classList.remove("hidden");
+        loggedInEl?.classList.add("flex");
+        if (emailEl) emailEl.textContent = user.email;
+
+        const isSuperAdmin = user.email?.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+        if (db) {
+          try {
+            const snap = await getDoc(doc(db, "users", user.uid));
+            if (snap.exists()) {
+              currentUserProfile = snap.data();
+            } else {
+              currentUserProfile = {
+                uid: user.uid,
+                name: user.displayName || user.email.split("@")[0],
+                email: user.email,
+                role: isSuperAdmin ? "superadmin" : "client",
+                verifiedFg: isSuperAdmin,
+                createdAt: serverTimestamp()
+              };
+              await setDoc(doc(db, "users", user.uid), currentUserProfile);
+            }
+          } catch (err) {
+            console.warn("User profile sync warning:", err.message);
+          }
+        }
+
+        if (roleBadgeEl) {
+          if (isSuperAdmin) {
+            roleBadgeEl.textContent = "Super Admin";
+            roleBadgeEl.className = "text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 bg-ink text-white";
+          } else if (currentUserProfile?.role === "fg") {
+            roleBadgeEl.textContent = "FG Studio";
+          } else {
+            roleBadgeEl.textContent = "Klien / Rider";
+          }
+        }
+      } else {
+        currentUserProfile = null;
+        loggedOutEl?.classList.remove("hidden");
+        loggedInEl?.classList.add("hidden");
+        loggedInEl?.classList.remove("flex");
+      }
+    });
+  }
+
+  // Muat album tambahan dari Firestore di latar belakang
+  syncFirestoreAlbums();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
+}
