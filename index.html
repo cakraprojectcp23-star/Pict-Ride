@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PictRide — Client Galleries &amp; Hunting Foto Komunitas</title>
-  <meta name="description" content="Platform galeri klien, direktori fotografer (FG), dan tebus foto HD resolusi tinggi untuk komunitas motor, sepeda, lari, dan otomotif Indonesia. Dikembangkan oleh Cakra Hikari." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -27,11 +26,75 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg-canvas: #FAFAFA;
+      --text-ink: #141414;
+      --text-muted: #6E6E73;
+      --border-hairline: #E6E6E6;
+    }
+    html { scroll-behavior: smooth; }
+    .gallery-card {
+      position: relative;
+      overflow: hidden;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      transition: border-color 0.25s ease;
+    }
+    .gallery-card:hover { border-color: var(--text-ink); }
+    .gallery-card img {
+      transition: transform 0.6s ease;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .gallery-card:hover img { transform: scale(1.03); }
+    .watermark-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: repeating-linear-gradient(
+        -35deg,
+        rgba(255, 255, 255, 0.04),
+        rgba(255, 255, 255, 0.04) 40px,
+        rgba(0, 0, 0, 0.04) 40px,
+        rgba(0, 0, 0, 0.04) 80px
+      );
+    }
+    .watermark-badge {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.82);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      padding: 0.35rem 0.9rem;
+      backdrop-filter: blur(2px);
+    }
+    .session-tab {
+      border: 1px solid var(--border-hairline);
+      background-color: #FFFFFF;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+    }
+    .session-tab:hover { border-color: var(--text-ink); color: var(--text-ink); }
+    .session-tab.active {
+      background-color: var(--text-ink);
+      border-color: var(--text-ink);
+      color: #FFFFFF;
+    }
+  </style>
 </head>
-<body class="bg-canvas text-ink font-sans antialiased selection:bg-ink selection:text-white">
+<body class="bg-canvas text-ink font-sans antialiased">
 
-  <!-- Sticky Navigation -->
+  <!-- Navigasi Utama -->
   <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md border-b border-hairline">
     <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
       <a href="#top" class="flex items-center gap-3">
@@ -46,24 +109,24 @@
       </nav>
 
       <div class="flex items-center gap-3">
-        <!-- Logged Out State -->
+        <!-- Belum Login -->
         <div id="authLoggedOut" class="flex items-center gap-3">
-          <button type="button" id="btnShowLogin" class="text-xs uppercase tracking-[0.18em] px-4 py-2.5 text-ink hover:opacity-70 transition cursor-pointer">
+          <button type="button" onclick="window.pictrideOpenAuth('login')" class="text-xs uppercase tracking-[0.18em] px-4 py-2.5 text-ink hover:opacity-70 transition cursor-pointer">
             Masuk
           </button>
-          <button type="button" id="btnShowRegister" class="text-xs uppercase tracking-[0.18em] px-5 py-2.5 bg-ink text-white hover:bg-neutral-800 transition cursor-pointer">
+          <button type="button" onclick="window.pictrideOpenAuth('register')" class="text-xs uppercase tracking-[0.18em] px-5 py-2.5 bg-ink text-white hover:bg-neutral-800 transition cursor-pointer">
             Daftar FG / Klien
           </button>
         </div>
 
-        <!-- Logged In State -->
+        <!-- Sudah Login -->
         <div id="authLoggedIn" class="hidden items-center gap-3">
           <span id="userRoleBadge" class="text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 border border-hairline bg-white text-muted">Klien</span>
           <span id="userDisplayEmail" class="hidden sm:inline text-xs text-muted max-w-[150px] truncate"></span>
-          <button type="button" id="btnOpenDashboard" class="text-xs uppercase tracking-[0.16em] px-4 py-2 border border-ink hover:bg-ink hover:text-white transition cursor-pointer">
+          <button type="button" onclick="window.pictrideOpenDashboard()" class="text-xs uppercase tracking-[0.16em] px-4 py-2 border border-ink hover:bg-ink hover:text-white transition cursor-pointer">
             Studio
           </button>
-          <button type="button" id="btnLogout" class="text-xs uppercase tracking-[0.16em] text-muted hover:text-ink transition cursor-pointer">
+          <button type="button" onclick="window.pictrideLogout()" class="text-xs uppercase tracking-[0.16em] text-muted hover:text-ink transition cursor-pointer">
             Keluar
           </button>
         </div>
@@ -71,12 +134,10 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
+  <!-- Hero -->
   <section id="top" class="border-b border-hairline bg-white">
-    <div class="max-w-5xl mx-auto px-6 py-20 md:py-24 text-center">
-      <p class="text-[11px] uppercase tracking-[0.32em] text-muted mb-5">
-        Curated Motorsport, Cycling &amp; Running Galleries
-      </p>
+    <div class="max-w-5xl mx-auto px-6 py-20 text-center">
+      <p class="text-[11px] uppercase tracking-[0.32em] text-muted mb-5">Curated Motorsport, Cycling &amp; Running Galleries</p>
       <h1 class="font-serif text-4xl sm:text-6xl leading-[1.08] font-normal tracking-tight mb-6">
         Setiap Tikungan, Ritme, dan Momen dalam Kualitas HD.
       </h1>
@@ -84,15 +145,15 @@
         Pilih fotografer lapangan favoritmu, masuk ke folder sesi jam lintasan, dan tebus file asli tanpa watermark mulai dari <span class="text-ink font-medium">Rp 20.000</span>.
       </p>
 
-      <!-- Search & Filter -->
       <div class="max-w-2xl mx-auto flex flex-col sm:flex-row gap-3">
         <input
           type="text"
           id="globalSearchInput"
+          oninput="window.pictrideRenderDirectory()"
           placeholder="Cari nama FG, spot (mis. Lembang, Sudirman), atau tanggal..."
-          class="flex-1 bg-canvas border border-hairline px-5 py-3.5 text-sm focus:outline-none focus:border-ink transition"
+          class="flex-1 bg-canvas border border-hairline px-5 py-3.5 text-sm focus:outline-none focus:border-ink"
         />
-        <select id="categoryFilter" class="bg-canvas border border-hairline px-4 py-3.5 text-xs uppercase tracking-[0.16em] text-ink focus:outline-none focus:border-ink cursor-pointer">
+        <select id="categoryFilter" onchange="window.pictrideRenderDirectory()" class="bg-canvas border border-hairline px-4 py-3.5 text-xs uppercase tracking-[0.16em] text-ink focus:outline-none focus:border-ink">
           <option value="all">Semua Kategori</option>
           <option value="Sunmori / Motor">Sunmori / Motor</option>
           <option value="Roadbike / Sepeda">Roadbike / Sepeda</option>
@@ -110,11 +171,8 @@
         <p class="text-[11px] uppercase tracking-[0.28em] text-muted mb-2">Photographer Directory</p>
         <h2 class="font-serif text-3xl sm:text-4xl font-normal">Daftar Fotografer (FG) &amp; Kolom Album</h2>
       </div>
-      <p class="text-xs text-muted max-w-md">
-        Klik salah satu kartu album milik FG untuk membuka folder sesi jam dan melihat seluruh foto di bawah.
-      </p>
+      <p class="text-xs text-muted max-w-md">Klik kartu album milik FG untuk membuka folder sesi jam dan melihat seluruh foto.</p>
     </div>
-
     <div id="fgDirectoryContainer" class="space-y-12"></div>
   </section>
 
@@ -129,13 +187,11 @@
         <h2 id="activeAlbumTitle" class="font-serif text-3xl sm:text-4xl font-normal">Sunmori Lembang — Panorama Spot</h2>
         <p id="activeAlbumMeta" class="text-xs text-muted mt-2 tracking-wide">Oleh Cakra Hikari Studio • Minggu, 27 Des 2026 • Minimal Tebus HD Rp 20.000/foto</p>
       </div>
-
       <div class="flex flex-col gap-2">
         <span class="text-[10px] uppercase tracking-[0.22em] text-muted">Pilih Folder Sesi Jam:</span>
         <div id="sessionFoldersBar" class="flex flex-wrap gap-2"></div>
       </div>
     </div>
-
     <div id="photoGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
   </section>
 
@@ -145,23 +201,17 @@
       <div class="border-t border-hairline pt-6">
         <span class="font-serif italic text-2xl text-muted">01.</span>
         <h3 class="text-xs uppercase tracking-[0.22em] font-medium mt-3 mb-2">Pilih FG &amp; Sesi Jam</h3>
-        <p class="text-sm text-muted font-light leading-relaxed">
-          Buka kolom album fotografer yang bertugas di lokasi, lalu klik folder sesi jam saat kamu melintas.
-        </p>
+        <p class="text-sm text-muted font-light leading-relaxed">Buka kolom album fotografer yang bertugas di lokasi, lalu klik folder sesi jam saat kamu melintas.</p>
       </div>
       <div class="border-t border-hairline pt-6">
         <span class="font-serif italic text-2xl text-muted">02.</span>
         <h3 class="text-xs uppercase tracking-[0.22em] font-medium mt-3 mb-2">Tebus HD Minimal Rp 20.000</h3>
-        <p class="text-sm text-muted font-light leading-relaxed">
-          Klik tombol Tebus HD pada foto pilihanmu dan konfirmasi nominal minimal Rp 20.000 langsung ke FG.
-        </p>
+        <p class="text-sm text-muted font-light leading-relaxed">Klik tombol Tebus HD pada foto pilihanmu dan konfirmasi nominal minimal Rp 20.000 langsung ke FG.</p>
       </div>
       <div class="border-t border-hairline pt-6">
         <span class="font-serif italic text-2xl text-muted">03.</span>
         <h3 class="text-xs uppercase tracking-[0.22em] font-medium mt-3 mb-2">Terima File Original</h3>
-        <p class="text-sm text-muted font-light leading-relaxed">
-          Fotografer mengirimkan file asli resolusi penuh tanpa watermark setelah bukti pembayaran dikonfirmasi.
-        </p>
+        <p class="text-sm text-muted font-light leading-relaxed">Fotografer mengirimkan file asli resolusi penuh tanpa watermark setelah bukti pembayaran dikonfirmasi.</p>
       </div>
     </div>
   </section>
@@ -173,20 +223,18 @@
         <span class="font-serif text-lg tracking-[0.2em] uppercase text-ink mr-3">PictRide</span>
         <span>Dikembangkan oleh Cakra Hikari untuk Fotografer Indonesia.</span>
       </div>
-      <div class="tracking-[0.15em] uppercase text-[11px]">
-        pict-ride.vercel.app &bull; Minimal Tebus HD Rp 20.000
-      </div>
+      <div class="tracking-[0.15em] uppercase text-[11px]">pict-ride.vercel.app &bull; Minimal Tebus HD Rp 20.000</div>
     </div>
   </footer>
 
-  <!-- MODAL 1: Login & Register -->
-  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-    <div class="bg-white border border-hairline w-full max-w-md p-8 relative">
-      <button type="button" id="btnCloseAuthModal" class="absolute top-5 right-5 text-xs uppercase tracking-widest text-muted hover:text-ink cursor-pointer">Tutup</button>
+  <!-- MODAL 1: Login & Daftar -->
+  <div id="authModal" style="display:none;" class="fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
+    <div class="bg-white border border-hairline w-full max-w-md p-8 relative shadow-2xl">
+      <button type="button" onclick="window.pictrideCloseModal('authModal')" class="absolute top-5 right-5 text-xs uppercase tracking-widest text-muted hover:text-ink cursor-pointer">Tutup ✕</button>
       <p class="text-[10px] uppercase tracking-[0.28em] text-muted mb-2">PictRide Account</p>
       <h3 id="authModalTitle" class="font-serif text-3xl font-normal mb-6">Masuk ke PictRide</h3>
 
-      <button type="button" id="btnGoogleLogin" class="w-full border border-ink py-3 px-4 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.18em] hover:bg-ink hover:text-white transition mb-6 cursor-pointer">
+      <button type="button" onclick="window.pictrideGoogleLogin()" class="w-full border border-ink py-3 px-4 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.18em] hover:bg-ink hover:text-white transition mb-6 cursor-pointer">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/></svg>
         Lanjutkan dengan Google
       </button>
@@ -197,12 +245,12 @@
         <div class="grow border-t border-hairline"></div>
       </div>
 
-      <form id="emailAuthForm" class="space-y-4">
-        <div id="registerNameGroup" class="hidden">
+      <form onsubmit="window.pictrideEmailAuth(event)" class="space-y-4">
+        <div id="registerNameGroup" style="display:none;">
           <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Nama Lengkap / Nama Studio FG</label>
           <input type="text" id="authName" class="w-full border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" placeholder="Contoh: Raka MotoShoot" />
         </div>
-        <div id="registerRoleGroup" class="hidden">
+        <div id="registerRoleGroup" style="display:none;">
           <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Daftar Sebagai</label>
           <select id="authRole" class="w-full border border-hairline px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-ink">
             <option value="client">Klien / Rider / Runner (Tebus Foto HD)</option>
@@ -224,15 +272,15 @@
 
       <p class="text-xs text-muted text-center mt-6">
         <span id="authSwitchText">Belum punya akun?</span>
-        <button type="button" id="btnToggleAuthMode" class="text-ink underline ml-1 cursor-pointer">Daftar sekarang</button>
+        <button type="button" id="btnToggleAuthMode" onclick="window.pictrideToggleAuthMode()" class="text-ink underline ml-1 cursor-pointer">Daftar sekarang</button>
       </p>
     </div>
   </div>
 
   <!-- MODAL 2: Tebus Foto HD -->
-  <div id="redeemModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-    <div class="bg-white border border-hairline w-full max-w-lg p-8 relative">
-      <button type="button" id="btnCloseRedeemModal" class="absolute top-5 right-5 text-xs uppercase tracking-widest text-muted hover:text-ink cursor-pointer">Tutup</button>
+  <div id="redeemModal" style="display:none;" class="fixed inset-0 z-50 items-center justify-center bg-black/60 p-4">
+    <div class="bg-white border border-hairline w-full max-w-lg p-8 relative shadow-2xl">
+      <button type="button" onclick="window.pictrideCloseModal('redeemModal')" class="absolute top-5 right-5 text-xs uppercase tracking-widest text-muted hover:text-ink cursor-pointer">Tutup ✕</button>
       <p class="text-[10px] uppercase tracking-[0.28em] text-muted mb-1">Lisensi Personal High-Resolution</p>
       <h3 class="font-serif text-3xl font-normal mb-4">Tebus File Original HD</h3>
 
@@ -245,34 +293,16 @@
         </div>
       </div>
 
-      <form id="redeemForm" class="space-y-4">
+      <form onsubmit="window.pictrideSubmitRedeem(event)" class="space-y-4">
         <div>
-          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">
-            Nominal Tebus HD (Minimal Rp 20.000)
-          </label>
-          <input
-            type="number"
-            id="redeemAmountInput"
-            min="20000"
-            step="5000"
-            value="20000"
-            required
-            class="w-full border border-hairline px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-ink"
-          />
+          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Nominal Tebus HD (Minimal Rp 20.000)</label>
+          <input type="number" id="redeemAmountInput" min="20000" step="5000" value="20000" required class="w-full border border-hairline px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-ink" />
           <p class="text-[11px] text-muted mt-1">Standar platform: tebus foto HD minimal Rp 20.000 per file.</p>
         </div>
-
         <div>
           <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Nomor WhatsApp / Nama Pengirim</label>
-          <input
-            type="text"
-            id="redeemContactInput"
-            required
-            placeholder="Contoh: 08123456789 / Rian"
-            class="w-full border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink"
-          />
+          <input type="text" id="redeemContactInput" required placeholder="Contoh: 08123456789 / Rian" class="w-full border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" />
         </div>
-
         <button type="submit" class="w-full bg-ink text-white py-3.5 text-xs uppercase tracking-[0.22em] hover:bg-neutral-800 transition cursor-pointer">
           Konfirmasi &amp; Hubungi FG via WhatsApp
         </button>
@@ -281,15 +311,15 @@
   </div>
 
   <!-- MODAL 3: Studio FG & Super Admin -->
-  <div id="dashboardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-    <div class="bg-white border border-hairline w-full max-w-3xl p-8 my-8 relative">
-      <button type="button" id="btnCloseDashboardModal" class="absolute top-5 right-5 text-xs uppercase tracking-widest text-muted hover:text-ink cursor-pointer">Tutup</button>
+  <div id="dashboardModal" style="display:none;" class="fixed inset-0 z-50 items-center justify-center bg-black/60 p-4 overflow-y-auto">
+    <div class="bg-white border border-hairline w-full max-w-3xl p-8 my-8 relative shadow-2xl">
+      <button type="button" onclick="window.pictrideCloseModal('dashboardModal')" class="absolute top-5 right-5 text-xs uppercase tracking-widest text-muted hover:text-ink cursor-pointer">Tutup ✕</button>
       <p class="text-[10px] uppercase tracking-[0.28em] text-muted mb-1">Workspace</p>
       <h3 class="font-serif text-3xl font-normal mb-6">Studio Fotografer &amp; Super Admin</h3>
 
       <div class="border border-hairline p-6 mb-6 bg-canvas">
         <h4 class="text-xs uppercase tracking-[0.2em] font-medium mb-4">Buat Album Baru di Kolom FG</h4>
-        <form id="createAlbumForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <form onsubmit="window.pictrideCreateAlbum(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1">Judul Event / Spot</label>
             <input type="text" id="newAlbumTitle" required placeholder="Mis: Sunmori Ciwidey" class="w-full bg-white border border-hairline px-3 py-2 text-sm" />
@@ -319,21 +349,606 @@
         </form>
       </div>
 
-      <!-- Super Admin Section (cakraproject.cp23@gmail.com) -->
-      <div id="superAdminSection" class="hidden border border-ink p-6 bg-white">
+      <!-- Super Admin Section -->
+      <div id="superAdminSection" style="display:none;" class="border border-ink p-6 bg-white">
         <div class="flex items-center justify-between mb-3">
           <h4 class="text-xs uppercase tracking-[0.22em] font-semibold">Super Admin Control — Cakra Hikari</h4>
           <span class="text-[10px] uppercase tracking-widest px-2 py-0.5 bg-ink text-white">cakraproject.cp23@gmail.com</span>
         </div>
-        <p class="text-xs text-muted mb-4">
-          Monitoring log transaksi tebus HD minimal Rp 20.000 di seluruh galeri PictRide.
-        </p>
+        <p class="text-xs text-muted mb-4">Monitoring log transaksi tebus HD minimal Rp 20.000 di seluruh galeri PictRide.</p>
         <div id="adminTransactionsList" class="space-y-2 text-xs"></div>
       </div>
     </div>
   </div>
 
-  <!-- Single Unified Entry Script -->
-  <script type="module" src="app.js"></script>
+  <!-- 1. SCRIPT LOKAL INSTAN (DIJAMIN LANGSUNG BERJALAN TANPA MENUNGGU JARINGAN) -->
+  <script>
+    window.PICTRIDE_STATE = {
+      authMode: "login",
+      currentUser: null,
+      currentUserProfile: null,
+      activeAlbum: null,
+      activeSession: "Semua Sesi",
+      selectedPhoto: null,
+      directory: [
+        {
+          fgId: "fg-cakra-hikari",
+          fgName: "Cakra Hikari Studio",
+          fgCity: "Bandung, Jawa Barat",
+          fgBio: "Spesialis liputan Sunmori Lembang, Ciwidey, dan Trackday Sentul.",
+          whatsapp: "6281234567890",
+          albums: [
+            {
+              id: "alb-lembang-01",
+              title: "Sunmori Lembang — Panorama Spot",
+              category: "Sunmori / Motor",
+              date: "Minggu, 27 Des 2026",
+              minPrice: 20000,
+              coverUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=80",
+              sessions: ["06:00 - 07:00 WIB", "07:00 - 08:00 WIB", "08:00 - 09:00 WIB"],
+              photos: [
+                {
+                  id: "ph-101",
+                  code: "CKR_0412.JPG",
+                  session: "06:00 - 07:00 WIB",
+                  previewUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80"
+                },
+                {
+                  id: "ph-102",
+                  code: "CKR_0489.JPG",
+                  session: "07:00 - 08:00 WIB",
+                  previewUrl: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=800&q=80"
+                },
+                {
+                  id: "ph-103",
+                  code: "CKR_0514.JPG",
+                  session: "08:00 - 09:00 WIB",
+                  previewUrl: "https://images.unsplash.com/photo-1609630875171-b1321377ee65?auto=format&fit=crop&w=800&q=80"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          fgId: "fg-raka-lens",
+          fgName: "Raka Peloton Lens",
+          fgCity: "Jakarta Selatan",
+          fgBio: "Dokumentasi Roadbike Sudirman Loop & Running Event.",
+          whatsapp: "6281298765432",
+          albums: [
+            {
+              id: "alb-sudirman-01",
+              title: "Sudirman Morning Loop — Dukuh Atas",
+              category: "Roadbike / Sepeda",
+              date: "Sabtu, 26 Des 2026",
+              minPrice: 20000,
+              coverUrl: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=900&q=80",
+              sessions: ["05:30 - 06:30 WIB", "06:30 - 07:30 WIB"],
+              photos: [
+                {
+                  id: "ph-201",
+                  code: "RKA_1102.JPG",
+                  session: "05:30 - 06:30 WIB",
+                  previewUrl: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80"
+                },
+                {
+                  id: "ph-202",
+                  code: "RKA_1188.JPG",
+                  session: "06:30 - 07:30 WIB",
+                  previewUrl: "https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=800&q=80"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    function formatRp(num) {
+      return "Rp " + Number(num || 20000).toLocaleString("id-ID");
+    }
+
+    window.pictrideOpenModal = function(id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = "flex";
+    };
+
+    window.pictrideCloseModal = function(id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = "none";
+    };
+
+    window.pictrideOpenAuth = function(mode) {
+      window.PICTRIDE_STATE.authMode = mode || "login";
+      var isReg = window.PICTRIDE_STATE.authMode === "register";
+      document.getElementById("authModalTitle").textContent = isReg ? "Daftar Akun PictRide" : "Masuk ke PictRide";
+      document.getElementById("registerNameGroup").style.display = isReg ? "block" : "none";
+      document.getElementById("registerRoleGroup").style.display = isReg ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = isReg ? "Buat Akun Sekarang" : "Masuk dengan Email";
+      document.getElementById("authSwitchText").textContent = isReg ? "Sudah memiliki akun?" : "Belum punya akun?";
+      document.getElementById("btnToggleAuthMode").textContent = isReg ? "Masuk di sini" : "Daftar sekarang";
+      window.pictrideOpenModal("authModal");
+    };
+
+    window.pictrideToggleAuthMode = function() {
+      var next = window.PICTRIDE_STATE.authMode === "login" ? "register" : "login";
+      window.pictrideOpenAuth(next);
+    };
+
+    window.pictrideRenderDirectory = function() {
+      var container = document.getElementById("fgDirectoryContainer");
+      if (!container) return;
+      var keyword = (document.getElementById("globalSearchInput").value || "").toLowerCase();
+      var category = document.getElementById("categoryFilter").value || "all";
+      container.innerHTML = "";
+
+      window.PICTRIDE_STATE.directory.forEach(function(fg) {
+        var filteredAlbums = (fg.albums || []).filter(function(alb) {
+          var matchCat = category === "all" || alb.category === category;
+          var matchKey = !keyword ||
+            fg.fgName.toLowerCase().includes(keyword) ||
+            alb.title.toLowerCase().includes(keyword) ||
+            (alb.date && alb.date.toLowerCase().includes(keyword));
+          return matchCat && matchKey;
+        });
+
+        if (filteredAlbums.length === 0) return;
+
+        var cardsHtml = filteredAlbums.map(function(alb) {
+          return '<article onclick="window.pictrideSelectAlbum('' + fg.fgId + '', '' + alb.id + '', true)" class="group cursor-pointer border border-hairline bg-canvas hover:border-ink transition flex flex-col justify-between">' +
+            '<div>' +
+              '<div class="aspect-[4/3] overflow-hidden bg-neutral-100 relative">' +
+                '<img src="' + alb.coverUrl + '" alt="' + alb.title + '" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />' +
+                '<span class="absolute top-3 left-3 bg-white/95 px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] text-ink">' + alb.category + '</span>' +
+              '</div>' +
+              '<div class="p-4">' +
+                '<p class="text-[10px] uppercase tracking-[0.18em] text-muted mb-1">' + (alb.date || "Terbaru") + '</p>' +
+                '<h4 class="font-serif text-xl font-medium group-hover:underline">' + alb.title + '</h4>' +
+                '<p class="text-xs text-muted mt-2">' + (alb.sessions || []).length + ' Folder Sesi Jam &bull; Min. ' + formatRp(alb.minPrice || 20000) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="px-4 py-3 border-t border-hairline flex items-center justify-between text-[10px] uppercase tracking-[0.2em]">' +
+              '<span>Buka Galeri</span><span>&rarr;</span>' +
+            '</div>' +
+          '</article>';
+        }).join("");
+
+        var block = document.createElement("div");
+        block.className = "bg-white border border-hairline p-6 sm:p-8";
+        block.innerHTML =
+          '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-hairline">' +
+            '<div>' +
+              '<div class="flex items-center gap-2.5">' +
+                '<h3 class="font-serif text-2xl sm:text-3xl font-normal">' + fg.fgName + '</h3>' +
+                '<span class="text-[10px] uppercase tracking-[0.2em] px-2 py-0.5 border border-ink text-ink">FG</span>' +
+              '</div>' +
+              '<p class="text-xs text-muted mt-1">' + fg.fgCity + ' &mdash; ' + fg.fgBio + '</p>' +
+            '</div>' +
+            '<div class="text-xs uppercase tracking-[0.18em] text-muted">' + filteredAlbums.length + ' Album Tersedia</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">' + cardsHtml + '</div>';
+
+        container.appendChild(block);
+      });
+    };
+
+    window.pictrideSelectAlbum = function(fgId, albumId, shouldScroll) {
+      var fg = window.PICTRIDE_STATE.directory.find(function(item) { return item.fgId === fgId; });
+      if (!fg) return;
+      var album = (fg.albums || []).find(function(item) { return item.id === albumId; });
+      if (!album) return;
+
+      window.PICTRIDE_STATE.activeAlbum = Object.assign({}, album, { fgName: fg.fgName, fgWhatsapp: fg.whatsapp });
+      window.PICTRIDE_STATE.activeSession = "Semua Sesi";
+
+      document.getElementById("activeAlbumTitle").textContent = album.title;
+      document.getElementById("activeAlbumMeta").textContent =
+        "Oleh " + fg.fgName + " • " + (album.date || "Sesi Liputan") + " • Minimal Tebus HD " + formatRp(album.minPrice || 20000) + "/foto";
+
+      window.pictrideRenderSessions();
+      window.pictrideRenderPhotos();
+
+      if (shouldScroll) {
+        var el = document.getElementById("client-galleries");
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }
+    };
+
+    window.pictrideSwitchSession = function(sessionName) {
+      window.PICTRIDE_STATE.activeSession = sessionName;
+      window.pictrideRenderSessions();
+      window.pictrideRenderPhotos();
+    };
+
+    window.pictrideRenderSessions = function() {
+      var bar = document.getElementById("sessionFoldersBar");
+      var alb = window.PICTRIDE_STATE.activeAlbum;
+      if (!bar || !alb) return;
+      var sessions = ["Semua Sesi"].concat(alb.sessions || []);
+      bar.innerHTML = sessions.map(function(sess) {
+        var activeClass = window.PICTRIDE_STATE.activeSession === sess ? "active" : "";
+        return '<button type="button" onclick="window.pictrideSwitchSession('' + sess + '')" class="session-tab ' + activeClass + '">' + sess + '</button>';
+      }).join("");
+    };
+
+    window.pictrideRenderPhotos = function() {
+      var grid = document.getElementById("photoGridContainer");
+      var alb = window.PICTRIDE_STATE.activeAlbum;
+      if (!grid || !alb) return;
+
+      var photos = (alb.photos || []).filter(function(ph) {
+        return window.PICTRIDE_STATE.activeSession === "Semua Sesi" || ph.session === window.PICTRIDE_STATE.activeSession;
+      });
+
+      if (photos.length === 0) {
+        grid.innerHTML = '<div class="col-span-full border border-hairline bg-white p-12 text-center text-sm text-muted">Belum ada foto di folder sesi ini.</div>';
+        return;
+      }
+
+      grid.innerHTML = photos.map(function(ph) {
+        return '<div class="gallery-card flex flex-col justify-between">' +
+          '<div class="relative aspect-[4/3] overflow-hidden bg-neutral-100">' +
+            '<img src="' + ph.previewUrl + '" alt="' + ph.code + '" loading="lazy" class="w-full h-full object-cover" />' +
+            '<div class="watermark-overlay"><span class="watermark-badge">PICTRIDE PREVIEW</span></div>' +
+            '<span class="absolute bottom-3 left-3 bg-black/75 text-white text-[10px] tracking-[0.18em] uppercase px-2.5 py-1">' + ph.session + '</span>' +
+          '</div>' +
+          '<div class="p-5 flex items-center justify-between gap-3">' +
+            '<div>' +
+              '<p class="text-xs font-medium tracking-wider uppercase">' + ph.code + '</p>' +
+              '<p class="text-[11px] text-muted mt-0.5">HD Tanpa Watermark &bull; ' + formatRp(alb.minPrice || 20000) + '</p>' +
+            '</div>' +
+            '<button type="button" onclick="window.pictrideOpenRedeem('' + ph.id + '')" class="px-4 py-2.5 bg-ink text-white text-[11px] uppercase tracking-[0.18em] hover:bg-neutral-800 transition shrink-0 cursor-pointer">Tebus HD</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    };
+
+    window.pictrideOpenRedeem = function(photoId) {
+      var alb = window.PICTRIDE_STATE.activeAlbum;
+      if (!alb) return;
+      var photo = (alb.photos || []).find(function(p) { return p.id === photoId; });
+      if (!photo) return;
+
+      window.PICTRIDE_STATE.selectedPhoto = photo;
+      var minPrice = Math.max(20000, Number(alb.minPrice || 20000));
+
+      document.getElementById("redeemPreviewImg").src = photo.previewUrl;
+      document.getElementById("redeemPhotoCode").textContent = photo.code;
+      document.getElementById("redeemFgName").textContent = "FG: " + alb.fgName;
+      document.getElementById("redeemSessionLabel").textContent = "Sesi: " + photo.session;
+
+      var amt = document.getElementById("redeemAmountInput");
+      amt.min = minPrice;
+      amt.value = minPrice;
+      window.pictrideOpenModal("redeemModal");
+    };
+
+    // Fallback handlers jika Firebase SDK sedang dimuat atau terblokir
+    window.pictrideGoogleLogin = function() {
+      if (window._fbGoogleLogin) {
+        window._fbGoogleLogin();
+      } else {
+        alert("Menghubungkan ke server Google Auth... Silakan coba klik sekali lagi dalam 2 detik.");
+      }
+    };
+
+    window.pictrideEmailAuth = function(event) {
+      event.preventDefault();
+      if (window._fbEmailAuth) {
+        window._fbEmailAuth(event);
+      } else {
+        alert("Menghubungkan ke server Firebase Auth... Silakan coba klik sekali lagi dalam 2 detik.");
+      }
+    };
+
+    window.pictrideLogout = function() {
+      if (window._fbLogout) window._fbLogout();
+    };
+
+    window.pictrideOpenDashboard = function() {
+      if (window._fbOpenDashboard) {
+        window._fbOpenDashboard();
+      } else {
+        window.pictrideOpenModal("dashboardModal");
+      }
+    };
+
+    window.pictrideCreateAlbum = function(event) {
+      event.preventDefault();
+      if (window._fbCreateAlbum) {
+        window._fbCreateAlbum(event);
+      }
+    };
+
+    window.pictrideSubmitRedeem = function(event) {
+      event.preventDefault();
+      var alb = window.PICTRIDE_STATE.activeAlbum;
+      var photo = window.PICTRIDE_STATE.selectedPhoto;
+      if (!alb || !photo) return;
+
+      var amount = Number(document.getElementById("redeemAmountInput").value);
+      var contact = document.getElementById("redeemContactInput").value.trim();
+
+      if (amount < 20000) {
+        alert("Nominal tebus foto HD minimal Rp 20.000.");
+        return;
+      }
+
+      if (window._fbLogRedemption) {
+        window._fbLogRedemption(alb, photo, amount, contact);
+      }
+
+      var waNumber = alb.fgWhatsapp || "6281234567890";
+      var waText = encodeURIComponent(
+        "Halo " + alb.fgName + ", saya ingin Tebus HD foto di PictRide:
+" +
+        "• Album: " + alb.title + "
+" +
+        "• Sesi: " + photo.session + "
+" +
+        "• Kode Foto: " + photo.code + "
+" +
+        "• Nominal: " + formatRp(amount) + "
+" +
+        "• Kontak/Pengirim: " + contact
+      );
+
+      window.pictrideCloseModal("redeemModal");
+      window.open("https://wa.me/" + waNumber + "?text=" + waText, "_blank");
+    };
+
+    // Render instan begitu halaman terbaca
+    window.pictrideRenderDirectory();
+    window.pictrideSelectAlbum("fg-cakra-hikari", "alb-lembang-01", false);
+  </script>
+
+  <!-- 2. MODUL FIREBASE ASINKRON (TIDAK MEMBLOKIR TOMBOL JIKA OFFLINE/RESTRICTED) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      addDoc,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const SUPER_ADMIN_EMAIL = "cakraproject.cp23@gmail.com";
+    const firebaseConfig = {
+      apiKey: "AIzaSyDtdUDua1Seawf8I60l-yDoSzukScTUw-c",
+      authDomain: "pictride.firebaseapp.com",
+      projectId: "pictride",
+      storageBucket: "pictride.appspot.com",
+      messagingSenderId: "842109536710",
+      appId: "1:842109536710:web:pictrideid2026"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    window._fbGoogleLogin = async function() {
+      try {
+        await signInWithPopup(auth, googleProvider);
+        window.pictrideCloseModal("authModal");
+      } catch (err) {
+        alert("Login Google gagal: " + err.message + "
+
+Pastikan domain pict-ride.vercel.app sudah ditambahkan di Firebase Console > Authentication > Settings > Authorized Domains.");
+      }
+    };
+
+    window._fbEmailAuth = async function(event) {
+      event.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const name = document.getElementById("authName").value.trim();
+      const role = document.getElementById("authRole").value;
+
+      try {
+        if (window.PICTRIDE_STATE.authMode === "register") {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (name) await updateProfile(cred.user, { displayName: name });
+          const isSuperAdmin = email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+          await setDoc(doc(db, "users", cred.user.uid), {
+            uid: cred.user.uid,
+            name: name || email.split("@")[0],
+            email,
+            role: isSuperAdmin ? "superadmin" : role,
+            verifiedFg: isSuperAdmin,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+        window.pictrideCloseModal("authModal");
+      } catch (err) {
+        alert("Gagal masuk/daftar: " + err.message);
+      }
+    };
+
+    window._fbLogout = async function() {
+      await signOut(auth);
+    };
+
+    window._fbLogRedemption = async function(alb, photo, amount, contact) {
+      try {
+        await addDoc(collection(db, "redemptions"), {
+          albumId: alb.id,
+          albumTitle: alb.title,
+          fgName: alb.fgName,
+          photoCode: photo.code,
+          session: photo.session,
+          amount,
+          buyerEmail: window.PICTRIDE_STATE.currentUser ? window.PICTRIDE_STATE.currentUser.email : "guest@pictride.id",
+          buyerContact: contact,
+          status: "pending_verification",
+          createdAt: serverTimestamp()
+        });
+      } catch (e) {
+        console.warn("Firestore log skipped:", e.message);
+      }
+    };
+
+    window._fbOpenDashboard = async function() {
+      const user = window.PICTRIDE_STATE.currentUser;
+      if (!user) {
+        window.pictrideOpenAuth("login");
+        return;
+      }
+      const isSuperAdmin = user.email?.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+      document.getElementById("superAdminSection").style.display = isSuperAdmin ? "block" : "none";
+      window.pictrideOpenModal("dashboardModal");
+
+      if (isSuperAdmin) {
+        const listEl = document.getElementById("adminTransactionsList");
+        listEl.innerHTML = "<p class='text-muted'>Memuat log transaksi...</p>";
+        try {
+          const q = query(collection(db, "redemptions"), orderBy("createdAt", "desc"));
+          const snap = await getDocs(q);
+          if (snap.empty) {
+            listEl.innerHTML = "<p class='text-muted'>Belum ada transaksi tebus HD tercatat.</p>";
+          } else {
+            listEl.innerHTML = "";
+            snap.forEach((docSnap) => {
+              const tx = docSnap.data();
+              const row = document.createElement("div");
+              row.className = "flex flex-wrap items-center justify-between gap-2 border border-hairline p-3 bg-canvas";
+              row.innerHTML = `<div><span class="font-medium">${tx.photoCode}</span> (${tx.albumTitle}) &mdash; <span class="text-muted">${tx.buyerContact}</span></div><div class="font-medium">Rp ${Number(tx.amount).toLocaleString("id-ID")}</div>`;
+              listEl.appendChild(row);
+            });
+          }
+        } catch (err) {
+          listEl.innerHTML = `<p class='text-red-600'>Gagal memuat log: ${err.message}</p>`;
+        }
+      }
+    };
+
+    window._fbCreateAlbum = async function(event) {
+      event.preventDefault();
+      const user = window.PICTRIDE_STATE.currentUser;
+      if (!user) return;
+
+      const title = document.getElementById("newAlbumTitle").value.trim();
+      const category = document.getElementById("newAlbumCategory").value;
+      const sessionsRaw = document.getElementById("newAlbumSessions").value;
+      const minPrice = Math.max(20000, Number(document.getElementById("newAlbumPrice").value));
+      const sessions = sessionsRaw.split(",").map((s) => s.trim()).filter(Boolean);
+
+      const newAlbumObj = {
+        id: "alb-" + Date.now(),
+        fgId: user.uid,
+        fgEmail: user.email,
+        fgName: window.PICTRIDE_STATE.currentUserProfile?.name || user.displayName || user.email.split("@")[0],
+        fgCity: "Indonesia",
+        fgBio: "Fotografer Aktif PictRide",
+        title,
+        category,
+        date: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }),
+        minPrice,
+        coverUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=80",
+        sessions: sessions.length > 0 ? sessions : ["07:00 - 08:00 WIB"],
+        photos: [
+          {
+            id: "ph-" + Date.now(),
+            code: "NEW_0001.JPG",
+            session: sessions[0] || "07:00 - 08:00 WIB",
+            previewUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80"
+          }
+        ]
+      };
+
+      try {
+        await addDoc(collection(db, "albums"), { ...newAlbumObj, createdAt: serverTimestamp() });
+      } catch (e) {
+        console.warn("Saved locally:", e.message);
+      }
+
+      let fgEntry = window.PICTRIDE_STATE.directory.find((f) => f.fgId === user.uid);
+      if (!fgEntry) {
+        fgEntry = {
+          fgId: user.uid,
+          fgName: newAlbumObj.fgName,
+          fgCity: "Indonesia",
+          fgBio: "Fotografer Aktif PictRide",
+          whatsapp: "6281234567890",
+          albums: []
+        };
+        window.PICTRIDE_STATE.directory.unshift(fgEntry);
+      }
+      fgEntry.albums.unshift(newAlbumObj);
+
+      window.pictrideRenderDirectory();
+      window.pictrideSelectAlbum(fgEntry.fgId, newAlbumObj.id, true);
+      window.pictrideCloseModal("dashboardModal");
+      event.target.reset();
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      window.PICTRIDE_STATE.currentUser = user;
+      const loggedOutEl = document.getElementById("authLoggedOut");
+      const loggedInEl = document.getElementById("authLoggedIn");
+      const roleBadgeEl = document.getElementById("userRoleBadge");
+      const emailEl = document.getElementById("userDisplayEmail");
+
+      if (user) {
+        loggedOutEl.classList.add("hidden");
+        loggedInEl.classList.remove("hidden");
+        loggedInEl.classList.add("flex");
+        emailEl.textContent = user.email;
+
+        const isSuperAdmin = user.email?.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+        try {
+          const snap = await getDoc(doc(db, "users", user.uid));
+          if (snap.exists()) {
+            window.PICTRIDE_STATE.currentUserProfile = snap.data();
+          } else {
+            window.PICTRIDE_STATE.currentUserProfile = {
+              uid: user.uid,
+              name: user.displayName || user.email.split("@")[0],
+              email: user.email,
+              role: isSuperAdmin ? "superadmin" : "client",
+              verifiedFg: isSuperAdmin,
+              createdAt: serverTimestamp()
+            };
+            await setDoc(doc(db, "users", user.uid), window.PICTRIDE_STATE.currentUserProfile);
+          }
+        } catch (e) {
+          console.warn("Profile read skipped:", e.message);
+        }
+
+        if (isSuperAdmin) {
+          roleBadgeEl.textContent = "Super Admin";
+          roleBadgeEl.className = "text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 bg-ink text-white";
+        } else if (window.PICTRIDE_STATE.currentUserProfile?.role === "fg") {
+          roleBadgeEl.textContent = "FG Studio";
+        } else {
+          roleBadgeEl.textContent = "Klien / Rider";
+        }
+      } else {
+        window.PICTRIDE_STATE.currentUser = null;
+        window.PICTRIDE_STATE.currentUserProfile = null;
+        loggedOutEl.classList.remove("hidden");
+        loggedInEl.classList.add("hidden");
+        loggedInEl.classList.remove("flex");
+      }
+    });
+  </script>
 </body>
 </html>
