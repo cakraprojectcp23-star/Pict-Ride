@@ -1,205 +1,354 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PictRide — Client Galleries &amp; Photographers</title>
-  <link rel="icon" type="image/png" href="app-icon.png" />
-  <link rel="apple-touch-icon" href="app-icon.png" />
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <title>PictRide — Client Galleries &amp; Hunting Foto Komunitas</title>
+  <meta name="description" content="Platform galeri klien, direktori fotografer (FG), dan tebus foto HD resolusi tinggi untuk komunitas motor, sepeda, lari, dan otomotif Indonesia. Dikembangkan oleh Cakra Hikari." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#FAFAFA',
+            ink: '#141414',
+            muted: '#6E6E73',
+            hairline: '#E6E6E6',
+            accent: '#1C1C1E',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
-  <header class="topbar">
-    <div class="nav-wrap">
-      <a href="#" class="brand" onclick="navTo('home'); return false;">
-        <img src="app-icon.png" alt="PictRide" />
-        <span>PICTRIDE</span>
+<body class="bg-canvas text-ink font-sans antialiased selection:bg-ink selection:text-white">
+
+  <!-- Minimalist Sticky Navigation -->
+  <header class="sticky top-0 z-40 bg-canvas/90 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-3 group">
+        <span class="font-serif text-2xl tracking-[0.22em] uppercase font-medium">PictRide</span>
+        <span class="hidden sm:inline-block text-[10px] uppercase tracking-[0.25em] text-muted border-l border-hairline pl-3">by Cakra Hikari</span>
       </a>
-      <nav class="nav-menu">
-        <button type="button" class="nav-link active" id="nav-home" onclick="navTo('home')">Galleries &amp; FG</button>
-        <button type="button" class="nav-link" id="nav-about" onclick="navTo('about')">About</button>
-        <button type="button" class="icon-btn" onclick="toggleTheme()" title="Ganti Tema">◐</button>
-        <button type="button" class="btn-dark" id="nav-studio" onclick="navTo('studio')">Studio / Login</button>
+
+      <nav class="hidden md:flex items-center gap-10 text-xs uppercase tracking-[0.2em] text-muted">
+        <a href="#daftar-fg" class="hover:text-ink transition-colors">Daftar FG</a>
+        <a href="#client-galleries" class="hover:text-ink transition-colors">Client Galleries</a>
+        <a href="#cara-tebus" class="hover:text-ink transition-colors">Tebus HD</a>
       </nav>
+
+      <div class="flex items-center gap-3">
+        <!-- Auth State: Logged Out -->
+        <div id="authLoggedOut" class="flex items-center gap-3">
+          <button type="button" onclick="openAuthModal('login')" class="text-xs uppercase tracking-[0.18em] px-4 py-2.5 text-ink hover:opacity-70 transition">
+            Masuk
+          </button>
+          <button type="button" onclick="openAuthModal('register')" class="text-xs uppercase tracking-[0.18em] px-5 py-2.5 bg-ink text-white hover:bg-neutral-800 transition">
+            Daftar FG / Klien
+          </button>
+        </div>
+
+        <!-- Auth State: Logged In -->
+        <div id="authLoggedIn" class="hidden items-center gap-4">
+          <span id="userRoleBadge" class="text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 border border-hairline bg-white text-muted">Klien</span>
+          <span id="userDisplayEmail" class="hidden sm:inline text-xs text-muted max-w-[160px] truncate"></span>
+          <button type="button" id="btnOpenDashboard" onclick="openDashboardModal()" class="text-xs uppercase tracking-[0.16em] px-4 py-2 border border-ink hover:bg-ink hover:text-white transition">
+            Studio
+          </button>
+          <button type="button" onclick="handleLogout()" class="text-xs uppercase tracking-[0.16em] text-muted hover:text-ink transition">
+            Keluar
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
-  <!-- 1. BERANDA ALA PIXIESET: DAFTAR FG + SEMUA ALBUM -->
-  <main id="view-home" class="view active">
-    <section class="hero-pixie">
-      <img src="banner-logo.png" alt="PictRide" class="hero-logo" />
-      <p class="hero-kicker">EDITORIAL MOTORSPORT CLIENT GALLERIES</p>
-      <div class="search-wrap">
-        <input type="text" id="globalSearch" placeholder="Cari nama fotografer, event, atau tanggal..." oninput="handleSearch()" />
-      </div>
-    </section>
+  <!-- Editorial Hero Section (Pixieset Style) -->
+  <section id="top" class="border-b border-hairline bg-white">
+    <div class="max-w-5xl mx-auto px-6 py-20 md:py-28 text-center">
+      <p class="text-[11px] uppercase tracking-[0.32em] text-muted mb-6">
+        Curated Motorsport, Cycling &amp; Running Galleries
+      </p>
+      <h1 class="font-serif text-4xl sm:text-6xl md:text-[64px] leading-[1.08] font-normal tracking-tight mb-7">
+        Setiap Tikungan, Ritme, dan Momen dalam Kualitas HD.
+      </h1>
+      <p class="max-w-2xl mx-auto text-sm sm:text-base text-muted leading-relaxed font-light mb-10">
+        Temukan fotografer lapangan favoritmu, telusuri folder sesi berdasarkan jam lintasan, dan tebus file asli resolusi penuh tanpa watermark mulai dari <span class="text-ink font-medium">Rp 20.000</span>.
+      </p>
 
-    <section class="container">
-      <div class="sec-head">
-        <h2>Photographers</h2>
-        <span>Pilih fotografer untuk melihat profil &amp; semua album karyanya</span>
+      <!-- Quick Filter & Search Bar -->
+      <div class="max-w-2xl mx-auto flex flex-col sm:flex-row gap-3">
+        <input
+          type="text"
+          id="globalSearchInput"
+          placeholder="Cari nama FG, spot (mis. Sunmori Lembang, Sudirman), atau tanggal..."
+          class="flex-1 bg-canvas border border-hairline px-5 py-3.5 text-sm focus:outline-none focus:border-ink transition"
+        />
+        <select id="categoryFilter" class="bg-canvas border border-hairline px-4 py-3.5 text-xs uppercase tracking-[0.16em] text-ink focus:outline-none focus:border-ink">
+          <option value="all">Semua Kategori</option>
+          <option value="Sunmori / Motor">Sunmori / Motor</option>
+          <option value="Roadbike / Sepeda">Roadbike / Sepeda</option>
+          <option value="Running / Marathon">Running / Marathon</option>
+          <option value="Trackday / Sirkuit">Trackday / Sirkuit</option>
+        </select>
       </div>
-      <div id="homeFgGrid" class="fg-grid"></div>
-    </section>
-
-    <section class="container" style="padding-top:10px;">
-      <div class="sec-head">
-        <h2>Client Galleries</h2>
-        <span>Semua album liputan terbaru dari para FG</span>
-      </div>
-      <div id="homeAlbumsGrid" class="album-grid"></div>
-    </section>
-  </main>
-
-  <!-- 2. PROFIL PUBLIK SATU FG + KOLOM ALBUM FOTONYA -->
-  <main id="view-fg-profile" class="view">
-    <div class="container">
-      <button type="button" class="btn-outline" onclick="navTo('home')" style="margin-bottom:18px;">← Kembali ke Beranda</button>
-      <div id="fgProfileHeader" class="fg-profile-banner"></div>
-      <div class="sec-head" style="margin-top:28px;">
-        <h2>Album Foto Karya Fotografer Ini</h2>
-        <span id="fgAlbumCountLabel">0 Album</span>
-      </div>
-      <div id="fgProfileAlbumsGrid" class="album-grid"></div>
-    </div>
-  </main>
-
-  <!-- 3. FULL-BLEED CLIENT GALLERY READER (PIXIESET STYLE) -->
-  <section id="view-reader" class="view">
-    <div class="reader-cover" id="readerCover">
-      <div class="reader-overlay">
-        <button type="button" class="btn-glass" onclick="navTo('home')">← Semua Galeri</button>
-        <p class="reader-date" id="readerDate">28 DESEMBER 2026</p>
-        <h1 class="reader-title" id="readerTitle">SUNMORI SESSION</h1>
-        <p class="reader-by" id="readerBy">by Studio</p>
-        <button type="button" class="btn-open-pixie" onclick="document.getElementById('stickySets').scrollIntoView({behavior:'smooth'})">OPEN GALLERY</button>
-      </div>
-    </div>
-
-    <div class="sticky-sets" id="stickySets">
-      <div class="sticky-wrap">
-        <div class="sets-bar" id="readerSetsBar"></div>
-        <div class="reader-actions">
-          <span class="price-tag" id="readerPriceTag">Full HD: Rp 20.000/foto</span>
-          <button type="button" class="btn-dark" onclick="openFavModal()">♡ Pilihan (<span id="favBadge">0</span>)</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="container">
-      <div id="readerPhotosGrid" class="masonry"></div>
     </div>
   </section>
 
-  <!-- 4. ABOUT PICTRIDE -->
-  <main id="view-about" class="view">
-    <div class="container about-box">
-      <img src="banner-logo.png" alt="PictRide" class="about-logo" />
-      <h1>Tentang PictRide</h1>
-      <p class="about-desc">
-        Website <strong>PictRide</strong> dikembangkan oleh <strong>Cakra Hikari</strong> dan dibuat khusus untuk membantu serta memberikan kenyamanan bagi para <strong>photographer Indonesia</strong> dalam menyajikan galeri liputan berkendara secara elegan dan mudah digunakan.
+  <!-- Section 1: Daftar FG + Kolom Album per FG -->
+  <section id="daftar-fg" class="max-w-7xl mx-auto px-6 py-20 border-b border-hairline">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.28em] text-muted mb-2">Photographer Directory</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-normal">Daftar Fotografer (FG) &amp; Kolom Album</h2>
+      </div>
+      <p class="text-xs text-muted max-w-md">
+        Setiap FG memiliki kolom album terkurasi lengkap dengan pembagian folder sesi jam untuk memudahkan pencarian foto.
       </p>
-      <div class="about-grid">
-        <div class="info-card">
-          <h3>Struktur Ala Pixieset</h3>
-          <p>Setiap album dibagi rapi ke dalam folder jam pemotretan sehingga riders cepat menemukan fotonya.</p>
+    </div>
+
+    <!-- Container Daftar FG beserta Kolom Album masing-masing -->
+    <div id="fgDirectoryContainer" class="space-y-12">
+      <!-- Dirender dinamis oleh js/app.js + Firestore -->
+    </div>
+  </section>
+
+  <!-- Section 2: Active Client Gallery & Folder Sesi Jam Viewer -->
+  <section id="client-galleries" class="max-w-7xl mx-auto px-6 py-20 border-b border-hairline">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
+      <div>
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-[11px] uppercase tracking-[0.28em] text-muted">Client Gallery Workspace</span>
+          <span id="activeGalleryBadge" class="text-[10px] uppercase tracking-[0.2em] px-2.5 py-0.5 bg-ink text-white">Galeri Aktif</span>
         </div>
-        <div class="info-card">
-          <h3>Harga Transparan</h3>
-          <p>Standar tebus foto Full HD minimal <strong>Rp 20.000/foto</strong> langsung terhubung ke WhatsApp fotografer.</p>
-        </div>
-        <div class="info-card">
-          <h3>Akun FG Terkurasi</h3>
-          <p>Setiap fotografer baru diverifikasi oleh Admin (Cakra Hikari) untuk menjaga kepercayaan komunitas.</p>
+        <h2 id="activeAlbumTitle" class="font-serif text-3xl sm:text-4xl font-normal">Sunmori Lembang — Panorama Spot</h2>
+        <p id="activeAlbumMeta" class="text-xs text-muted mt-2 tracking-wide">Oleh Cakra Hikari Studio • Minggu, 27 Des 2026 • Minimal Tebus HD Rp 20.000/foto</p>
+      </div>
+
+      <!-- Folder Sesi Jam Selector Tabs -->
+      <div class="flex flex-col gap-2">
+        <span class="text-[10px] uppercase tracking-[0.22em] text-muted">Pilih Folder Sesi Jam:</span>
+        <div id="sessionFoldersBar" class="flex flex-wrap gap-2">
+          <!-- Tab folder sesi jam dirender dinamis -->
         </div>
       </div>
     </div>
-  </main>
 
-  <!-- 5. LOGIN & STUDIO DASHBOARD -->
-  <main id="view-studio" class="view">
-    <div class="container">
-      <div id="authCard" class="auth-panel">
-        <img src="app-icon.png" alt="PictRide" class="auth-icon" />
-        <h2 id="authTitle">Masuk ke PictRide</h2>
-        <p class="muted">Pilih peran akun untuk melanjutkan</p>
+    <!-- Gallery Photo Grid (Watermarked Preview + Tebus HD CTA) -->
+    <div id="photoGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- Kartu foto pratinjau + watermark dirender dinamis -->
+    </div>
+  </section>
 
-        <div class="role-tabs">
-          <button type="button" class="role-tab active" id="role-fg" onclick="chooseRole('fg')">Photographer (FG)</button>
-          <button type="button" class="role-tab" id="role-rider" onclick="chooseRole('rider')">Riders</button>
-        </div>
-
-        <button type="button" class="btn-google" onclick="signInGoogle()">G • Lanjutkan dengan Akun Google</button>
-        <div class="muted" style="font-size:0.8rem;margin:10px 0;">atau gunakan email</div>
-
-        <div id="regExtras" style="display:none;">
-          <input type="text" id="regName" placeholder="Nama Studio / Nama Lengkap" />
-          <input type="tel" id="regWa" placeholder="Nomor WhatsApp (awali 62, contoh: 628123456789)" />
-          <input type="text" id="regIg" placeholder="Username Instagram (tanpa @)" />
-        </div>
-
-        <input type="email" id="authEmail" placeholder="Alamat Email" />
-        <input type="password" id="authPass" placeholder="Password (minimal 6 karakter)" />
-        <p id="authStatus" class="status-text"></p>
-        <button type="button" class="btn-dark" style="width:100%;" id="authBtn" onclick="signInEmail()">Masuk</button>
-
-        <p class="muted" style="margin-top:14px;font-size:0.85rem;">
-          <span id="toggleTxt">Belum punya akun?</span>
-          <a href="#" onclick="toggleRegMode(); return false;" id="toggleBtn" style="font-weight:700;color:inherit;">Daftar sekarang</a>
+  <!-- Section 3: How It Works (Minimalist 3 Columns) -->
+  <section id="cara-tebus" class="max-w-7xl mx-auto px-6 py-20">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+      <div class="border-t border-hairline pt-6">
+        <span class="font-serif italic text-2xl text-muted">01.</span>
+        <h3 class="text-xs uppercase tracking-[0.22em] font-medium mt-3 mb-2">Pilih FG &amp; Sesi Jam</h3>
+        <p class="text-sm text-muted font-light leading-relaxed">
+          Buka kolom album fotografer yang bertugas di lokasi, lalu masuk ke folder jam saat kamu melintas.
         </p>
       </div>
+      <div class="border-t border-hairline pt-6">
+        <span class="font-serif italic text-2xl text-muted">02.</span>
+        <h3 class="text-xs uppercase tracking-[0.22em] font-medium mt-3 mb-2">Tebus HD Minimal Rp 20.000</h3>
+        <p class="text-sm text-muted font-light leading-relaxed">
+          Pilih foto pratinjau ber-watermark dan lakukan tebus HD (QRIS / Transfer) sesuai tarif FG minimal Rp 20.000 per file.
+        </p>
+      </div>
+      <div class="border-t border-hairline pt-6">
+        <span class="font-serif italic text-2xl text-muted">03.</span>
+        <h3 class="text-xs uppercase tracking-[0.22em] font-medium mt-3 mb-2">Unduh Original Full-Res</h3>
+        <p class="text-sm text-muted font-light leading-relaxed">
+          Setelah verifikasi otomatis/FG selesai, tautan unduhan file asli tanpa watermark langsung terbuka di akunmu.
+        </p>
+      </div>
+    </div>
+  </section>
 
-      <div id="studioDash" style="display:none;">
-        <div class="dash-header">
+  <!-- Footer -->
+  <footer class="border-t border-hairline bg-white">
+    <div class="max-w-7xl mx-auto px-6 py-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+      <div>
+        <span class="font-serif text-lg tracking-[0.2em] uppercase text-ink mr-3">PictRide</span>
+        <span>Dikembangkan oleh Cakra Hikari untuk Fotografer Indonesia.</span>
+      </div>
+      <div class="tracking-[0.15em] uppercase text-[11px]">
+        pict-ride.vercel.app &bull; Minimal Tebus HD Rp 20.000
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: Login & Register (Google & Email) -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white border border-hairline w-full max-w-md p-8 relative">
+      <button type="button" onclick="closeAuthModal()" class="absolute top-5 right-5 text-xs uppercase tracking-widest text-muted hover:text-ink">Tutup</button>
+      <p class="text-[10px] uppercase tracking-[0.28em] text-muted mb-2">PictRide Account</p>
+      <h3 id="authModalTitle" class="font-serif text-3xl font-normal mb-6">Masuk ke PictRide</h3>
+
+      <!-- Google Sign-In Button -->
+      <button type="button" onclick="handleGoogleLogin()" class="w-full border border-ink py-3 px-4 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.18em] hover:bg-ink hover:text-white transition mb-6">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/></svg>
+        Lanjutkan dengan Google
+      </button>
+
+      <div class="relative flex py-2 items-center mb-6">
+        <div class="grow border-t border-hairline"></div>
+        <span class="shrink mx-4 text-[10px] uppercase tracking-[0.2em] text-muted">atau Email</span>
+        <div class="grow border-t border-hairline"></div>
+      </div>
+
+      <form id="emailAuthForm" onsubmit="handleEmailAuth(event)" class="space-y-4">
+        <div id="registerNameGroup" class="hidden">
+          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Nama Lengkap / Nama Studio FG</label>
+          <input type="text" id="authName" class="w-full border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" placeholder="Contoh: Raka MotoShoot" />
+        </div>
+        <div id="registerRoleGroup" class="hidden">
+          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Daftar Sebagai</label>
+          <select id="authRole" class="w-full border border-hairline px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-ink">
+            <option value="client">Klien / Rider / Runner (Tebus Foto HD)</option>
+            <option value="fg">Fotografer / FG (Buka Kolom Album)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Alamat Email</label>
+          <input type="email" id="authEmail" required class="w-full border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" placeholder="nama@email.com" />
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Kata Sandi</label>
+          <input type="password" id="authPassword" required minlength="6" class="w-full border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" placeholder="Minimal 6 karakter" />
+        </div>
+        <button type="submit" id="authSubmitBtn" class="w-full bg-ink text-white py-3 text-xs uppercase tracking-[0.2em] hover:bg-neutral-800 transition">
+          Masuk dengan Email
+        </button>
+      </form>
+
+      <p class="text-xs text-muted text-center mt-6">
+        <span id="authSwitchText">Belum punya akun?</span>
+        <button type="button" id="authSwitchBtn" onclick="toggleAuthMode()" class="text-ink underline ml-1">Daftar sekarang</button>
+      </p>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Tebus Foto HD (Minimal Rp 20.000) -->
+  <div id="redeemModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white border border-hairline w-full max-w-lg p-8 relative">
+      <button type="button" onclick="closeRedeemModal()" class="absolute top-5 right-5 text-xs uppercase tracking-widest text-muted hover:text-ink">Tutup</button>
+      <p class="text-[10px] uppercase tracking-[0.28em] text-muted mb-1">Lisensi Personal High-Resolution</p>
+      <h3 class="font-serif text-3xl font-normal mb-4">Tebus File Original HD</h3>
+
+      <div class="flex gap-4 items-center bg-canvas border border-hairline p-4 mb-6">
+        <img id="redeemPreviewImg" src="" alt="Preview" class="w-20 h-20 object-cover border border-hairline" />
+        <div class="text-xs space-y-1">
+          <p id="redeemPhotoCode" class="font-medium uppercase tracking-wider text-ink">IMG_001.JPG</p>
+          <p id="redeemFgName" class="text-muted">FG: Cakra Hikari</p>
+          <p id="redeemSessionLabel" class="text-muted">Sesi: 07:00 - 08:00 WIB</p>
+        </div>
+      </div>
+
+      <form onsubmit="submitRedeemRequest(event)" class="space-y-4">
+        <div>
+          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">
+            Nominal Tebus HD (Minimal Rp 20.000)
+          </label>
+          <input
+            type="number"
+            id="redeemAmountInput"
+            min="20000"
+            step="5000"
+            value="20000"
+            required
+            class="w-full border border-hairline px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-ink"
+          />
+          <p class="text-[11px] text-muted mt-1">Aturan platform: tebus foto HD minimal Rp 20.000 per file.</p>
+        </div>
+
+        <div>
+          <label class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-1">Metode Pembayaran / WhatsApp Konfirmasi</label>
+          <input
+            type="text"
+            id="redeemContactInput"
+            required
+            placeholder="No. WhatsApp / Nama Pengirim QRIS"
+            class="w-full border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink"
+          />
+        </div>
+
+        <button type="submit" class="w-full bg-ink text-white py-3.5 text-xs uppercase tracking-[0.22em] hover:bg-neutral-800 transition">
+          Konfirmasi Tebus HD Sekarang
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Studio FG & Super Admin Panel (cakraproject.cp23@gmail.com) -->
+  <div id="dashboardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white border border-hairline w-full max-w-3xl p-8 my-8 relative">
+      <button type="button" onclick="closeDashboardModal()" class="absolute top-5 right-5 text-xs uppercase tracking-widest text-muted hover:text-ink">Tutup</button>
+      <p id="dashboardSubtitle" class="text-[10px] uppercase tracking-[0.28em] text-muted mb-1">Workspace</p>
+      <h3 id="dashboardTitle" class="font-serif text-3xl font-normal mb-6">Studio Fotografer &amp; Super Admin</h3>
+
+      <!-- Form Buat Album & Folder Sesi Jam (Untuk FG & Super Admin) -->
+      <div id="fgStudioSection" class="border border-hairline p-6 mb-6 bg-canvas">
+        <h4 class="text-xs uppercase tracking-[0.2em] font-medium mb-4">Buat Album Baru di Kolom FG</h4>
+        <form onsubmit="handleCreateAlbum(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <h2 id="dashName">Studio Dashboard</h2>
-            <span class="badge" id="dashBadge">STATUS</span>
+            <label class="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1">Judul Event / Spot</label>
+            <input type="text" id="newAlbumTitle" required placeholder="Mis: Sunmori Ciwidey" class="w-full bg-white border border-hairline px-3 py-2 text-sm" />
           </div>
-          <button type="button" class="btn-outline" onclick="doLogout()">Keluar</button>
-        </div>
-
-        <div id="pendingBox" class="info-card" style="display:none;">
-          <h3>Akun FG Menunggu Persetujuan Admin</h3>
-          <p class="muted" style="margin-top:6px;">Pendaftaran akun FG kamu sedang ditinjau oleh <strong>Cakra Hikari (Admin)</strong>. Setelah disetujui, kamu bisa langsung membuat album dan upload foto.</p>
-        </div>
-
-        <div id="riderBox" class="info-card" style="display:none;">
-          <h3>Akun Riders Aktif</h3>
-          <p class="muted" style="margin:6px 0 12px;">Silakan jelajahi galeri fotografer dan pesan foto favoritmu langsung ke WhatsApp FG.</p>
-          <button type="button" class="btn-dark" onclick="navTo('home')">Jelajahi Galeri</button>
-        </div>
-
-        <div id="fgBox" style="display:none;">
-          <div class="studio-nav">
-            <button type="button" class="s-tab active" id="stab-cols" onclick="switchStudio('cols')">Collections (Album)</button>
-            <button type="button" class="s-tab" id="stab-prof" onclick="switchStudio('prof')">Profile &amp; Bio</button>
-            <button type="button" class="s-tab" id="stab-admin" onclick="switchStudio('admin')" style="display:none;">👑 Admin Panel</button>
+          <div>
+            <label class="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1">Kategori</label>
+            <select id="newAlbumCategory" class="w-full bg-white border border-hairline px-3 py-2 text-sm">
+              <option value="Sunmori / Motor">Sunmori / Motor</option>
+              <option value="Roadbike / Sepeda">Roadbike / Sepeda</option>
+              <option value="Running / Marathon">Running / Marathon</option>
+              <option value="Trackday / Sirkuit">Trackday / Sirkuit</option>
+            </select>
           </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1">Folder Sesi Jam (Pisahkan Koma)</label>
+            <input type="text" id="newAlbumSessions" required value="06:00 - 07:00, 07:00 - 08:00, 08:00 - 09:00" class="w-full bg-white border border-hairline px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1">Harga Tebus HD (Min. Rp 20.000)</label>
+            <input type="number" id="newAlbumPrice" min="20000" step="5000" value="20000" required class="w-full bg-white border border-hairline px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="bg-ink text-white px-6 py-2.5 text-xs uppercase tracking-[0.2em] hover:bg-neutral-800 transition">
+              Publikasikan ke Kolom Album FG
+            </button>
+          </div>
+        </form>
+      </div>
 
-          <div id="spanel-cols">
-            <div id="colListWrap">
-              <div class="sec-head">
-                <h3>My Collections</h3>
-                <button type="button" class="btn-dark" onclick="openModal('modalCol')">+ New Collection</button>
-              </div>
-              <div id="myColsGrid" class="album-grid"></div>
-            </div>
+      <!-- Super Admin Section (Hanya muncul untuk cakraproject.cp23@gmail.com) -->
+      <div id="superAdminSection" class="hidden border border-ink p-6 bg-white">
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="text-xs uppercase tracking-[0.22em] font-semibold">Super Admin Control — Cakra Hikari</h4>
+          <span class="text-[10px] uppercase tracking-widest px-2 py-0.5 bg-ink text-white">cakraproject.cp23@gmail.com</span>
+        </div>
+        <p class="text-xs text-muted mb-4">
+          Verifikasi transaksi tebus HD minimal Rp 20.000 dan kelola status fotografer (FG) terdaftar di seluruh Indonesia.
+        </p>
+        <div id="adminTransactionsList" class="space-y-2 text-xs">
+          <!-- Daftar transaksi tebus HD -->
+        </div>
+      </div>
+    </div>
+  </div>
 
-            <div id="colEditorWrap" style="display:none;">
-              <div class="dash-header">
-                <button type="button" class="btn-outline" onclick="closeColEditor()">← Kembali</button>
-                <h3 id="edTitle">Nama Collection</h3>
-                <button type="button" class="btn-danger" onclick="removeCollection()">Hapus Collection</button>
-              </div>
-              <div class="info-card" style="margin-bottom:14px;">
-                <div class="sec-head">
-                  <h4>1. Photo Sets (Folder Jam)</h4>
-                  <button type="button" class="btn-outline" onclick="createSetPrompt()">+ Add Set</button>
-                </div>
-                <div class="sets-bar" id="edSetsBar"></div>
-              </div>
-              <div class="info-card" id="edUploadArea" style="display:none;">
-                <div class="sec-head">
+  <!-- Firebase SDK (Modular v10 via CDN) & App Logic -->
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
