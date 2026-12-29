@@ -1,184 +1,205 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="dark">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PictRide — Galeri Fotografi Otomotif Indonesia</title>
+  <title>PictRide — Client Galleries &amp; Photographers</title>
   <link rel="icon" type="image/png" href="app-icon.png" />
   <link rel="apple-touch-icon" href="app-icon.png" />
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header>
-    <div class="nav">
-      <a href="#" class="brand" onclick="openPage('galeri'); return false;">
+  <header class="topbar">
+    <div class="nav-wrap">
+      <a href="#" class="brand" onclick="navTo('home'); return false;">
         <img src="app-icon.png" alt="PictRide" />
         <span>PICTRIDE</span>
       </a>
-      <div class="menu">
-        <button type="button" class="tab-btn active" id="m-galeri" onclick="openPage('galeri')">Galeri</button>
-        <button type="button" class="tab-btn" id="m-fg" onclick="openPage('fg')">Daftar FG</button>
-        <button type="button" class="tab-btn" id="m-tentang" onclick="openPage('tentang')">Tentang</button>
-        <button type="button" class="tab-btn" onclick="toggleTheme()" title="Ganti Tema">◐</button>
-        <button type="button" class="btn" id="m-studio" onclick="openPage('studio')">Masuk / Studio</button>
-      </div>
+      <nav class="nav-menu">
+        <button type="button" class="nav-link active" id="nav-home" onclick="navTo('home')">Galleries &amp; FG</button>
+        <button type="button" class="nav-link" id="nav-about" onclick="navTo('about')">About</button>
+        <button type="button" class="icon-btn" onclick="toggleTheme()" title="Ganti Tema">◐</button>
+        <button type="button" class="btn-dark" id="nav-studio" onclick="navTo('studio')">Studio / Login</button>
+      </nav>
     </div>
   </header>
 
-  <section id="p-galeri" class="page active">
-    <div class="hero">
-      <img src="banner-logo.png" alt="PictRide" />
-      <p>Galeri liputan riding &amp; otomotif langsung dari fotografer pilihanmu</p>
-      <div class="search-box">
-        <input type="text" id="searchBox" placeholder="Cari nama event, tanggal, atau nama FG..." oninput="filterAlbums()" />
+  <!-- 1. BERANDA ALA PIXIESET: DAFTAR FG + SEMUA ALBUM -->
+  <main id="view-home" class="view active">
+    <section class="hero-pixie">
+      <img src="banner-logo.png" alt="PictRide" class="hero-logo" />
+      <p class="hero-kicker">EDITORIAL MOTORSPORT CLIENT GALLERIES</p>
+      <div class="search-wrap">
+        <input type="text" id="globalSearch" placeholder="Cari nama fotografer, event, atau tanggal..." oninput="handleSearch()" />
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="sec-head">
+        <h2>Photographers</h2>
+        <span>Pilih fotografer untuk melihat profil &amp; semua album karyanya</span>
+      </div>
+      <div id="homeFgGrid" class="fg-grid"></div>
+    </section>
+
+    <section class="container" style="padding-top:10px;">
+      <div class="sec-head">
+        <h2>Client Galleries</h2>
+        <span>Semua album liputan terbaru dari para FG</span>
+      </div>
+      <div id="homeAlbumsGrid" class="album-grid"></div>
+    </section>
+  </main>
+
+  <!-- 2. PROFIL PUBLIK SATU FG + KOLOM ALBUM FOTONYA -->
+  <main id="view-fg-profile" class="view">
+    <div class="container">
+      <button type="button" class="btn-outline" onclick="navTo('home')" style="margin-bottom:18px;">← Kembali ke Beranda</button>
+      <div id="fgProfileHeader" class="fg-profile-banner"></div>
+      <div class="sec-head" style="margin-top:28px;">
+        <h2>Album Foto Karya Fotografer Ini</h2>
+        <span id="fgAlbumCountLabel">0 Album</span>
+      </div>
+      <div id="fgProfileAlbumsGrid" class="album-grid"></div>
+    </div>
+  </main>
+
+  <!-- 3. FULL-BLEED CLIENT GALLERY READER (PIXIESET STYLE) -->
+  <section id="view-reader" class="view">
+    <div class="reader-cover" id="readerCover">
+      <div class="reader-overlay">
+        <button type="button" class="btn-glass" onclick="navTo('home')">← Semua Galeri</button>
+        <p class="reader-date" id="readerDate">28 DESEMBER 2026</p>
+        <h1 class="reader-title" id="readerTitle">SUNMORI SESSION</h1>
+        <p class="reader-by" id="readerBy">by Studio</p>
+        <button type="button" class="btn-open-pixie" onclick="document.getElementById('stickySets').scrollIntoView({behavior:'smooth'})">OPEN GALLERY</button>
       </div>
     </div>
-    <div class="wrap"><div id="galeriGrid" class="grid"></div></div>
-  </section>
 
-  <section id="p-album" class="page">
-    <div class="wrap">
-      <div class="album-head">
-        <div class="row-between">
-          <button type="button" class="btn-ghost" onclick="openPage('galeri')">← Kembali</button>
-          <button type="button" class="btn" onclick="openFavModal()">♡ Pilihan (<span id="favCount">0</span>)</button>
+    <div class="sticky-sets" id="stickySets">
+      <div class="sticky-wrap">
+        <div class="sets-bar" id="readerSetsBar"></div>
+        <div class="reader-actions">
+          <span class="price-tag" id="readerPriceTag">Full HD: Rp 20.000/foto</span>
+          <button type="button" class="btn-dark" onclick="openFavModal()">♡ Pilihan (<span id="favBadge">0</span>)</button>
         </div>
-        <h2 id="albTitle" style="margin-top:12px;">Judul Album</h2>
-        <p id="albMeta" class="muted-sm"></p>
       </div>
-      <div class="folder-bar" id="albFolders"></div>
-      <div class="photo-grid" id="albPhotos"></div>
+    </div>
+
+    <div class="container">
+      <div id="readerPhotosGrid" class="masonry"></div>
     </div>
   </section>
 
-  <section id="p-fg" class="page">
-    <div class="wrap">
-      <div id="fgListView">
-        <h2>Daftar Fotografer (FG)</h2>
-        <p class="muted-sm" style="margin-bottom:16px;">Pilih nama FG untuk melihat profil, kontak, dan semua album fotonya</p>
-        <div id="fgGrid" class="grid"></div>
-      </div>
-      <div id="fgDetailView" style="display:none;">
-        <button type="button" class="btn-ghost" onclick="closeFgDetail()" style="margin-bottom:14px;">← Semua FG</button>
-        <div class="panel-box" id="fgDetailProfile" style="text-align:center;"></div>
-        <h3 style="margin:16px 0 12px;">Album Foto Karya FG Ini</h3>
-        <div id="fgDetailAlbums" class="grid"></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="p-tentang" class="page">
-    <div class="wrap" style="max-width:720px;text-align:center;padding-top:36px;">
-      <img src="banner-logo.png" alt="PictRide" style="max-width:220px;margin-bottom:14px;" />
-      <h2>Tentang PictRide</h2>
-      <p class="muted-sm" style="margin:12px 0 24px;font-size:0.96rem;">
-        Website <strong>PictRide</strong> dikembangkan oleh <strong>Cakra Hikari</strong> dan dibuat khusus untuk membantu serta mempermudah para <strong>photographer Indonesia</strong> dalam menyajikan galeri liputan berkendara secara rapi dan profesional.
+  <!-- 4. ABOUT PICTRIDE -->
+  <main id="view-about" class="view">
+    <div class="container about-box">
+      <img src="banner-logo.png" alt="PictRide" class="about-logo" />
+      <h1>Tentang PictRide</h1>
+      <p class="about-desc">
+        Website <strong>PictRide</strong> dikembangkan oleh <strong>Cakra Hikari</strong> dan dibuat khusus untuk membantu serta memberikan kenyamanan bagi para <strong>photographer Indonesia</strong> dalam menyajikan galeri liputan berkendara secara elegan dan mudah digunakan.
       </p>
-      <div class="panel-box" style="text-align:left;">
-        <p>• <strong>Mudah bagi FG Pemula:</strong> Buat album, pisahkan folder per jam, dan upload foto langsung dari HP tanpa watermark tambahan dari web.</p>
-        <p style="margin-top:8px;">• <strong>Transaksi Langsung ke FG:</strong> Standar harga tebus foto Full HD minimal <strong>Rp 20.000/foto</strong> langsung ke WhatsApp fotografer.</p>
+      <div class="about-grid">
+        <div class="info-card">
+          <h3>Struktur Ala Pixieset</h3>
+          <p>Setiap album dibagi rapi ke dalam folder jam pemotretan sehingga riders cepat menemukan fotonya.</p>
+        </div>
+        <div class="info-card">
+          <h3>Harga Transparan</h3>
+          <p>Standar tebus foto Full HD minimal <strong>Rp 20.000/foto</strong> langsung terhubung ke WhatsApp fotografer.</p>
+        </div>
+        <div class="info-card">
+          <h3>Akun FG Terkurasi</h3>
+          <p>Setiap fotografer baru diverifikasi oleh Admin (Cakra Hikari) untuk menjaga kepercayaan komunitas.</p>
+        </div>
       </div>
     </div>
-  </section>
+  </main>
 
-  <section id="p-studio" class="page">
-    <div class="wrap">
-      <div id="authSection" class="auth-box">
-        <img src="app-icon.png" alt="PictRide" style="width:52px;border-radius:12px;margin-bottom:8px;" />
-        <h3 id="authTitle">Masuk ke PictRide</h3>
-        <p class="muted-sm">Pilih jenis akun kamu</p>
-        <div class="role-row">
-          <button type="button" class="role-opt active" id="r-fg" onclick="setRole('fg')">Fotografer (FG)</button>
-          <button type="button" class="role-opt" id="r-rider" onclick="setRole('rider')">Riders</button>
+  <!-- 5. LOGIN & STUDIO DASHBOARD -->
+  <main id="view-studio" class="view">
+    <div class="container">
+      <div id="authCard" class="auth-panel">
+        <img src="app-icon.png" alt="PictRide" class="auth-icon" />
+        <h2 id="authTitle">Masuk ke PictRide</h2>
+        <p class="muted">Pilih peran akun untuk melanjutkan</p>
+
+        <div class="role-tabs">
+          <button type="button" class="role-tab active" id="role-fg" onclick="chooseRole('fg')">Photographer (FG)</button>
+          <button type="button" class="role-tab" id="role-rider" onclick="chooseRole('rider')">Riders</button>
         </div>
-        <button type="button" class="btn-google" onclick="loginGoogle()">G • Lanjutkan dengan Akun Google</button>
-        <div class="muted-sm" style="margin-bottom:10px;">atau gunakan email</div>
-        <div id="regFields" style="display:none;">
-          <input type="text" id="inName" placeholder="Nama Studio / Nama Lengkap" />
-          <input type="tel" id="inWa" placeholder="Nomor WhatsApp (contoh: 628123456789)" />
-          <input type="text" id="inIg" placeholder="Username Instagram (tanpa @)" />
+
+        <button type="button" class="btn-google" onclick="signInGoogle()">G • Lanjutkan dengan Akun Google</button>
+        <div class="muted" style="font-size:0.8rem;margin:10px 0;">atau gunakan email</div>
+
+        <div id="regExtras" style="display:none;">
+          <input type="text" id="regName" placeholder="Nama Studio / Nama Lengkap" />
+          <input type="tel" id="regWa" placeholder="Nomor WhatsApp (awali 62, contoh: 628123456789)" />
+          <input type="text" id="regIg" placeholder="Username Instagram (tanpa @)" />
         </div>
-        <input type="email" id="inEmail" placeholder="Email" />
-        <input type="password" id="inPass" placeholder="Password (minimal 6 karakter)" />
-        <div class="msg-status" id="authMsg"></div>
-        <button type="button" class="btn" id="btnEmailSubmit" onclick="submitEmail()" style="width:100%;">Masuk</button>
-        <p class="muted-sm" style="margin-top:14px;">
-          <span id="toggleInfo">Belum punya akun?</span>
-          <a href="#" onclick="toggleAuthMode(); return false;" id="toggleLink" style="color:var(--accent);font-weight:700;">Daftar sekarang</a>
+
+        <input type="email" id="authEmail" placeholder="Alamat Email" />
+        <input type="password" id="authPass" placeholder="Password (minimal 6 karakter)" />
+        <p id="authStatus" class="status-text"></p>
+        <button type="button" class="btn-dark" style="width:100%;" id="authBtn" onclick="signInEmail()">Masuk</button>
+
+        <p class="muted" style="margin-top:14px;font-size:0.85rem;">
+          <span id="toggleTxt">Belum punya akun?</span>
+          <a href="#" onclick="toggleRegMode(); return false;" id="toggleBtn" style="font-weight:700;color:inherit;">Daftar sekarang</a>
         </p>
       </div>
 
-      <div id="dashSection" style="display:none;">
-        <div class="panel-box row-between">
+      <div id="studioDash" style="display:none;">
+        <div class="dash-header">
           <div>
-            <h3 id="userTitle">Studio</h3>
-            <span id="userBadge" style="font-size:0.78rem;color:var(--accent);font-weight:700;"></span>
+            <h2 id="dashName">Studio Dashboard</h2>
+            <span class="badge" id="dashBadge">STATUS</span>
           </div>
-          <button type="button" class="btn-ghost" onclick="logoutNow()">Keluar</button>
+          <button type="button" class="btn-outline" onclick="doLogout()">Keluar</button>
         </div>
 
-        <div id="boxPending" class="panel-box" style="display:none;">
+        <div id="pendingBox" class="info-card" style="display:none;">
           <h3>Akun FG Menunggu Persetujuan Admin</h3>
-          <p class="muted-sm" style="margin-top:6px;">Akun kamu sedang ditinjau oleh <strong>Cakra Hikari (Admin)</strong>. Setelah disetujui, kamu bisa langsung membuat album dan upload foto.</p>
+          <p class="muted" style="margin-top:6px;">Pendaftaran akun FG kamu sedang ditinjau oleh <strong>Cakra Hikari (Admin)</strong>. Setelah disetujui, kamu bisa langsung membuat album dan upload foto.</p>
         </div>
 
-        <div id="boxRider" class="panel-box" style="display:none;">
+        <div id="riderBox" class="info-card" style="display:none;">
           <h3>Akun Riders Aktif</h3>
-          <p class="muted-sm" style="margin:6px 0 12px;">Silakan jelajahi galeri foto dan pesan foto favoritmu langsung ke WhatsApp fotografer.</p>
-          <button type="button" class="btn" onclick="openPage('galeri')">Buka Galeri Foto</button>
+          <p class="muted" style="margin:6px 0 12px;">Silakan jelajahi galeri fotografer dan pesan foto favoritmu langsung ke WhatsApp FG.</p>
+          <button type="button" class="btn-dark" onclick="navTo('home')">Jelajahi Galeri</button>
         </div>
 
-        <div id="boxFg" style="display:none;">
-          <div class="step-bar">
-            <button type="button" class="tab-btn active" id="st-album" onclick="openStudioTab('album')">1. Album &amp; Upload</button>
-            <button type="button" class="tab-btn" id="st-profil" onclick="openStudioTab('profil')">2. Profil &amp; Bio</button>
-            <button type="button" class="tab-btn" id="st-admin" onclick="openStudioTab('admin')" style="display:none;">👑 Kelola FG (Admin)</button>
+        <div id="fgBox" style="display:none;">
+          <div class="studio-nav">
+            <button type="button" class="s-tab active" id="stab-cols" onclick="switchStudio('cols')">Collections (Album)</button>
+            <button type="button" class="s-tab" id="stab-prof" onclick="switchStudio('prof')">Profile &amp; Bio</button>
+            <button type="button" class="s-tab" id="stab-admin" onclick="switchStudio('admin')" style="display:none;">👑 Admin Panel</button>
           </div>
 
-          <div id="sp-album">
-            <div id="myAlbumList">
-              <div class="row-between" style="margin-bottom:14px;">
-                <h3>Album Foto Saya</h3>
-                <button type="button" class="btn" onclick="openModal('modalNewAlbum')">+ Buat Album Baru</button>
+          <div id="spanel-cols">
+            <div id="colListWrap">
+              <div class="sec-head">
+                <h3>My Collections</h3>
+                <button type="button" class="btn-dark" onclick="openModal('modalCol')">+ New Collection</button>
               </div>
-              <div id="myAlbumsGrid" class="grid"></div>
+              <div id="myColsGrid" class="album-grid"></div>
             </div>
 
-            <div id="albumEditor" style="display:none;">
-              <div class="panel-box row-between">
-                <button type="button" class="btn-ghost" onclick="closeEditor()">← Daftar Album</button>
-                <strong id="edAlbumTitle">Judul Album</strong>
-                <button type="button" class="btn-danger" onclick="deleteAlbum()">Hapus Album</button>
+            <div id="colEditorWrap" style="display:none;">
+              <div class="dash-header">
+                <button type="button" class="btn-outline" onclick="closeColEditor()">← Kembali</button>
+                <h3 id="edTitle">Nama Collection</h3>
+                <button type="button" class="btn-danger" onclick="removeCollection()">Hapus Collection</button>
               </div>
-              <div class="panel-box">
-                <div class="row-between" style="margin-bottom:10px;">
-                  <h4>Langkah 1: Pilih / Tambah Folder Jam</h4>
-                  <button type="button" class="btn-ghost" onclick="addFolderJam()">+ Tambah Folder Jam</button>
+              <div class="info-card" style="margin-bottom:14px;">
+                <div class="sec-head">
+                  <h4>1. Photo Sets (Folder Jam)</h4>
+                  <button type="button" class="btn-outline" onclick="createSetPrompt()">+ Add Set</button>
                 </div>
-                <div class="folder-bar" id="edFolderList"></div>
+                <div class="sets-bar" id="edSetsBar"></div>
               </div>
-              <div class="panel-box" id="edUploadBox" style="display:none;">
-                <div class="row-between" style="margin-bottom:10px;">
-                  <h4 id="edFolderName">Langkah 2: Upload Foto</h4>
-                  <label class="btn" style="cursor:pointer;">
-                    + Pilih &amp; Upload Foto
-                    <input type="file" accept="image/*" multiple hidden onchange="uploadPhotos(event)" />
-                  </label>
-                </div>
-                <p id="upProgress" style="font-size:0.84rem;color:var(--accent);margin-bottom:10px;"></p>
-                <div id="edPhotosGrid" class="photo-grid"></div>
-              </div>
-            </div>
-          </div>
-
-          <div id="sp-profil" style="display:none;">
-            <div class="panel-box" style="max-width:520px;">
-              <h3 style="margin-bottom:12px;">Edit Profil Fotografer</h3>
-              <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-                <img id="prevAvatar" src="app-icon.png" alt="Avatar" style="width:60px;height:60px;border-radius:50%;object-fit:cover;" />
-                <label class="btn-ghost" style="cursor:pointer;">
-                  Ganti Foto Profil
-                  <input type="file" accept="image/*" hidden onchange="changeAvatar(event)" />
-                </label>
-              </div>
-              <input type="text" id="pName" placeholder="Nama Studio / Brand FG" />
+              <div class="info-card" id="edUploadArea" style="display:none;">
+                <div class="sec-head">
