@@ -3,179 +3,156 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PictRide — Cari & Tebus Foto Riding HD</title>
+  <title>PictRide — Cari & Tebus Foto Riding</title>
   <link rel="icon" type="image/png" href="/app-icon.png" />
-  <link rel="apple-touch-icon" href="/app-icon.png" />
   <script src="https://tailwindcss.com"></script>
-  <link href="https://googleapis.com" rel="stylesheet" />
-  <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; color: #0F172A; }
-    .wm-box { position: relative; overflow: hidden; }
-    .wm-tag {
-      position: absolute; inset: 0; pointer-events: none;
-      display: flex; align-items: center; justify-content: center;
-      background: rgba(15, 23, 42, 0.15);
-    }
-    .wm-tag span {
-      color: rgba(255,255,255,0.85); font-weight: 700; font-size: 13px;
-      letter-spacing: 0.25em; border: 1px solid rgba(255,255,255,0.6);
-      padding: 4px 12px; border-radius: 4px; text-transform: uppercase;
-    }
-  </style>
 </head>
-<body class="antialiased">
+<body class="bg-stone-50 text-stone-900 font-sans antialiased">
 
-  <!-- HEADER SIMPEL (MEMPERTAHANKAN LOGO WEBSITE & APLIKASI) -->
-  <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-      <a href="#" class="flex items-center gap-2.5">
-        <img src="/app-icon.png" onerror="this.style.display='none'" alt="Logo PictRide" class="w-9 h-9 rounded-xl object-cover border border-slate-200" />
-        <div>
-          <span class="font-bold text-lg tracking-tight text-slate-900 block leading-none">PictRide</span>
-          <span class="text-[10px] text-slate-500 font-medium">by Cakra Hikari</span>
-        </div>
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5">
+        <img src="/app-icon.png" alt="Logo PictRide" class="w-8 h-8 rounded-full object-cover border border-stone-200" />
+        <span class="font-bold tracking-widest uppercase text-lg">PictRide</span>
       </a>
 
-      <div class="flex items-center gap-2">
-        <!-- Tombol Sebelum Login -->
-        <div id="navGuest" class="flex items-center gap-2">
-          <button type="button" onclick="bukaModal('modalLogin')" class="px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer">
-            Masuk FG / Admin
-          </button>
-          <button type="button" onclick="bukaModal('modalDaftar')" class="px-3.5 py-2 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg cursor-pointer">
-            Daftar FG
-          </button>
-        </div>
+      <div id="navGuest" class="flex items-center gap-2">
+        <button type="button" onclick="openAuth('login')" class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-stone-700 hover:text-black">Masuk</button>
+        <button type="button" onclick="openAuth('register')" class="px-4 py-2 text-xs font-semibold uppercase tracking-wider bg-stone-900 text-white rounded hover:bg-stone-700">Daftar FG</button>
+      </div>
 
-        <!-- Tombol Setelah Login -->
-        <div id="navUser" style="display:none;" class="items-center gap-2">
-          <span id="badgeRole" class="text-[11px] font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-md">FG</span>
-          <button type="button" onclick="bukaStudio()" class="px-3.5 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg cursor-pointer">
-            + Kelola Album
-          </button>
-          <button type="button" onclick="keluarAkun()" class="px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg cursor-pointer">
-            Keluar
-          </button>
-        </div>
+      <div id="navUser" class="hidden items-center gap-2">
+        <span id="navRoleBadge" class="text-[10px] font-bold uppercase px-2 py-1 bg-stone-100 border border-stone-300 rounded">FG</span>
+        <button type="button" onclick="openStudio()" class="px-3 py-1.5 text-xs font-semibold uppercase bg-stone-900 text-white rounded">Studio</button>
+        <button type="button" onclick="logoutUser()" class="px-2 py-1.5 text-xs text-stone-500 hover:text-black">Keluar</button>
       </div>
     </div>
   </header>
 
-  <!-- HERO & PENCARIAN CEPAT UNTUK RIDER -->
-  <section class="bg-white border-b border-slate-200 py-10 px-4">
+  <!-- Hero & Pencarian Cepat -->
+  <section id="top" class="bg-white border-b border-stone-200 px-4 py-10">
     <div class="max-w-3xl mx-auto text-center">
-      <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-3">
-        Cari Foto Riding Kamu dengan Mudah
-      </h1>
-      <p class="text-sm text-slate-600 mb-6">
-        Pilih fotografer atau lokasi spot di bawah, buka folder jam melintas, lalu tebus file HD tanpa watermark mulai <strong class="text-slate-900">Rp 20.000</strong>.
-      </p>
+      <img src="/app-icon.png" alt="PictRide" class="w-14 h-14 mx-auto mb-3 rounded-full shadow-sm border border-stone-200" />
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">Cari Foto Riding Kamu</h1>
+      <p class="text-sm text-stone-500 mt-2">Pilih fotografer di lokasi, buka folder jam melintas, lalu tebus file Full HD tanpa watermark (Min. Rp 20.000).</p>
+      <input type="text" id="searchInput" oninput="renderHome()" placeholder="Ketik nama FG atau lokasi spot (mis. Lembang, Sudirman)..." class="mt-5 w-full max-w-xl border border-stone-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-stone-900" />
+    </div>
+  </section>
 
-      <div class="flex flex-col sm:flex-row gap-2 max-w-xl mx-auto">
-        <input
-          type="text"
-          id="inputCari"
-          oninput="renderSemuaAlbum()"
-          placeholder="Ketik nama FG, lokasi (mis. Lembang, Sudirman)..."
-          class="flex-1 px-4 py-3 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-slate-900"
-        />
-        <select id="filterKategori" onchange="renderSemuaAlbum()" class="px-4 py-3 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none">
-          <option value="all">Semua Kategori</option>
-          <option value="Sunmori / Motor">Sunmori / Motor</option>
-          <option value="Roadbike / Sepeda">Roadbike / Sepeda</option>
-          <option value="Running / Lari">Running / Lari</option>
-          <option value="Trackday">Trackday</option>
-        </select>
+  <!-- Langkah 1: Pilih FG & Album -->
+  <section class="max-w-5xl mx-auto px-4 py-8">
+    <h2 class="text-xs font-bold uppercase tracking-widest text-stone-500 mb-4">1. Pilih Fotografer (FG) &amp; Spot Liputan</h2>
+    <div id="fgContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+  </section>
+
+  <!-- Langkah 2: Folder Sesi Jam & Galeri Foto -->
+  <section id="gallerySection" class="max-w-5xl mx-auto px-4 py-8 border-t border-stone-200">
+    <div class="mb-4">
+      <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-700">2. Galeri Aktif</span>
+      <h2 id="activeAlbumTitle" class="text-xl sm:text-2xl font-bold mt-0.5">Sunmori Lembang — Panorama</h2>
+      <p id="activeAlbumMeta" class="text-xs text-stone-500">FG: Cakra Hikari • Min. Tebus HD Rp 20.000/foto</p>
+    </div>
+
+    <!-- Tab Folder Jam -->
+    <div id="sessionTabs" class="flex flex-wrap gap-2 mb-6"></div>
+
+    <!-- Grid Foto -->
+    <div id="photoGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+  </section>
+
+  <!-- Tutorial Tebus Foto (Sesuai Instruksi) -->
+  <section class="bg-white border-t border-stone-200 px-4 py-10 mt-6">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="text-sm font-bold uppercase tracking-widest text-center mb-6">Tutorial Tebus Foto</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-center">
+        <div class="p-4 border border-stone-200 rounded-lg bg-stone-50">
+          <span class="font-bold text-xs text-stone-400">LANGKAH 1</span>
+          <p class="text-sm font-semibold mt-1">Cari foto kalian di folder jam</p>
+        </div>
+        <div class="p-4 border border-stone-200 rounded-lg bg-stone-50">
+          <span class="font-bold text-xs text-stone-400">LANGKAH 2</span>
+          <p class="text-sm font-semibold mt-1">Hubungi FG lewat tombol Tebus</p>
+        </div>
+        <div class="p-4 border border-stone-200 rounded-lg bg-stone-50">
+          <span class="font-bold text-xs text-stone-400">LANGKAH 3</span>
+          <p class="text-sm font-semibold mt-1">Kirim kode file yang mau ditebus</p>
+        </div>
+        <div class="p-4 border border-stone-200 rounded-lg bg-stone-50">
+          <span class="font-bold text-xs text-stone-400">LANGKAH 4</span>
+          <p class="text-sm font-semibold mt-1">Foto diedit Full HD &amp; lakukan transfer</p>
+        </div>
+        <div class="p-4 border border-stone-200 rounded-lg bg-stone-50">
+          <span class="font-bold text-xs text-stone-400">LANGKAH 5</span>
+          <p class="text-sm font-semibold mt-1">Foto asli dikirim setelah transfer</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- TUTORIAL TEBUS FOTO (SESUAI ALUR ANDA) -->
-  <section class="max-w-6xl mx-auto px-4 pt-8">
-    <div class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8">
-      <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-4">Tutorial Tebus Foto HD</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
-        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
-          <span class="font-bold text-amber-400 block mb-1">1. Cari Foto Kalian</span>
-          <p class="text-slate-300">Pilih album FG dan klik folder sesi jam saat kalian melintas.</p>
-        </div>
-        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
-          <span class="font-bold text-amber-400 block mb-1">2. Hubungi FG</span>
-          <p class="text-slate-300">Klik tombol <strong>Tebus Foto</strong> untuk langsung terhubung ke WhatsApp FG.</p>
-        </div>
-        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
-          <span class="font-bold text-amber-400 block mb-1">3. Kirim File Pilihan</span>
-          <p class="text-slate-300">Kode &amp; pratinjau file yang mau ditebus otomatis terkirim ke FG.</p>
-        </div>
-        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
-          <span class="font-bold text-amber-400 block mb-1">4. Edit Full HD &amp; Transfer</span>
-          <p class="text-slate-300">Foto akan diedit Full HD oleh FG, kemudian lakukan transfer (min. Rp 20.000).</p>
-        </div>
-        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
-          <span class="font-bold text-amber-400 block mb-1">5. Foto Langsung Dikirim</span>
-          <p class="text-slate-300">File asli Full HD tanpa watermark langsung dikirim setelah transfer terkonfirmasi.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- DAFTAR ALBUM & FOTOGRAFER -->
-  <section class="max-w-6xl mx-auto px-4 py-10">
-    <div class="flex items-center justify-between mb-6">
-      <h2 class="text-xl font-bold text-slate-900">1. Pilih Album Fotografer (FG)</h2>
-      <span class="text-xs text-slate-500">Klik kartu untuk membuka foto</span>
-    </div>
-    <div id="wadahAlbum" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-  </section>
-
-  <!-- GALERI FOTO & FOLDER SESI JAM -->
-  <section id="areaGaleri" class="max-w-6xl mx-auto px-4 pb-16">
-    <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8">
-      <div class="border-b border-slate-200 pb-5 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Galeri Aktif</span>
-          <h2 id="judulGaleriAktif" class="text-2xl font-bold text-slate-900 mt-1">Sunmori Lembang — Panorama</h2>
-          <p id="infoGaleriAktif" class="text-xs text-slate-500 mt-1">FG: Cakra Hikari Studio • Harga Tebus: Rp 20.000 / foto</p>
-        </div>
-        <div>
-          <span class="text-[11px] font-semibold text-slate-500 block mb-2">Filter Folder Sesi Jam:</span>
-          <div id="wadahFolderJam" class="flex flex-wrap gap-2"></div>
-        </div>
-      </div>
-
-      <div id="wadahFoto" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="bg-white border-t border-slate-200 py-8 px-4 text-center text-xs text-slate-500">
-    &copy; 2026 PictRide Indonesia — Dikembangkan oleh Cakra Hikari.
+  <!-- Footer -->
+  <footer class="border-t border-stone-200 py-6 px-4 text-center text-xs text-stone-500">
+    PictRide &bull; Dikembangkan oleh Cakra Hikari untuk Fotografer Indonesia.
   </footer>
 
-  <!-- MODAL LOGIN -->
-  <div id="modalLogin" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.65); align-items:center; justify-content:center; padding:16px;">
-    <div class="bg-white rounded-2xl w-full max-w-md p-6 sm:p-8 relative shadow-xl">
-      <button type="button" onclick="tutupModal('modalLogin')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-900 font-bold text-sm cursor-pointer">✕</button>
-      <div class="flex items-center gap-2.5 mb-4">
-        <img src="/app-icon.png" onerror="this.style.display='none'" alt="Logo" class="w-8 h-8 rounded-lg" />
-        <h3 class="text-xl font-bold">Masuk ke PictRide</h3>
+  <!-- Modal Login / Daftar -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-xl p-6 relative shadow-xl">
+      <button type="button" onclick="closeModal('authModal')" class="absolute top-4 right-4 text-stone-400 hover:text-black text-sm">✕</button>
+      <div class="flex items-center gap-2 mb-4">
+        <img src="/app-icon.png" alt="Logo" class="w-7 h-7 rounded-full" />
+        <h3 id="authTitle" class="font-bold text-lg">Masuk ke PictRide</h3>
       </div>
 
-      <button type="button" onclick="loginGoogle()" class="w-full py-3 px-4 border border-slate-300 rounded-xl text-xs font-bold flex items-center justify-center gap-2 hover:bg-slate-50 mb-4 cursor-pointer">
-        <span>G</span> Lanjutkan dengan Google
+      <button type="button" onclick="loginWithGoogle()" class="w-full py-2.5 px-4 border border-stone-300 rounded-lg text-xs font-semibold uppercase tracking-wider hover:bg-stone-100 mb-4">
+        Lanjutkan dengan Google
       </button>
 
-      <form onsubmit="loginEmail(event)" class="space-y-3">
-        <input type="email" id="loginEmailInput" required placeholder="Alamat Email" class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl" />
-        <input type="password" id="loginPassInput" required placeholder="Kata Sandi" class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl" />
-        <button type="submit" class="w-full py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-slate-800 cursor-pointer">
-          Masuk Sekarang
-        </button>
+      <form onsubmit="submitEmailAuth(event)" class="space-y-3">
+        <div id="regFields" class="hidden space-y-3">
+          <input type="text" id="inpName" placeholder="Nama Studio FG / Nama Lengkap" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+          <input type="tel" id="inpWa" placeholder="No. WhatsApp FG (mis. 628123456789)" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <input type="email" id="inpEmail" required placeholder="Alamat Email" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+        <input type="password" id="inpPass" required minlength="6" placeholder="Kata Sandi (min. 6 karakter)" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+        <button type="submit" id="btnAuthSubmit" class="w-full py-2.5 bg-stone-900 text-white rounded-lg text-xs font-semibold uppercase tracking-wider">Masuk</button>
       </form>
-      <p class="text-xs text-center text-slate-500 mt-4">
-        Belum punya akun FG? <button type="button" onclick="tutupModal('modalLogin'); bukaModal('modalDaftar');" class="text-slate-900 font-bold underline cursor-pointer">Daftar di sini</button>
+
+      <p class="text-xs text-center text-stone-500 mt-4">
+        <button type="button" id="btnSwitchMode" onclick="toggleAuthMode()" class="underline text-stone-800 font-medium">Belum punya akun? Daftar FG</button>
       </p>
     </div>
   </div>
 
-  <!-- MODAL DAFTAR FG / KLIEN -->
+  <!-- Modal Tebus HD -->
+  <div id="redeemModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-xl p-6 relative shadow-xl">
+      <button type="button" onclick="closeModal('redeemModal')" class="absolute top-4 right-4 text-stone-400 hover:text-black text-sm">✕</button>
+      <h3 class="font-bold text-lg mb-1">Tebus File Full HD</h3>
+      <p id="redeemInfo" class="text-xs text-stone-500 mb-4">Kode: IMG_001.JPG</p>
+
+      <form onsubmit="sendWhatsAppOrder(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nominal Tebus (Minimal Rp 20.000)</label>
+          <input type="number" id="redeemPrice" min="20000" step="5000" value="20000" required class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nama / Motor / Plat Nomor Kamu</label>
+          <input type="text" id="redeemBuyer" required placeholder="Contoh: Rian - ZX25R Hitam" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider">
+          Hubungi FG via WhatsApp
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Studio FG & Super Admin -->
+  <div id="studioModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-xl p-6 relative shadow-xl my-8">
+      <button type="button" onclick="closeModal('studioModal')" class="absolute top-4 right-4 text-stone-400 hover:text-black text-sm">✕</button>
+      <h3 class="font-bold text-lg mb-4">Studio FG &amp; Kelola Album</h3>
+
+      <form onsubmit="createAlbum(event)" class="space-y-3 border-b border-stone-200 pb-5 mb-5">
+        <input type="text" id="albTitle" required placeholder="Judul Spot / Event (mis. Sunmori Lembang)" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+        <input type="text" id="albSessions" required value="06:00 - 07:00 WIB, 07:00 - 08:00 WIB, 08:00 - 09:00 WIB" placeholder="Folder Sesi Jam (pisahkan koma)" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
